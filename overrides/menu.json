@@ -13,6 +13,8 @@
   "desktop.region":{"icon":"󰩭","label":"Capture region","action":"omarchy-capture-screenshot region"},
   "desktop.screen":{"icon":"󰄀","label":"Capture screen","action":"omarchy-capture-screenshot fullscreen"},
   "desktop.folder":{"icon":"󰉋","label":"Saved screenshots","action":"mkdir -p ~/Pictures/Screenshots && thunar ~/Pictures/Screenshots"},
+  "desktop.full":{"icon":"󰍹","label":"Full redraws","when":"[[ ! -e ~/.config/omarchy/webtop-full-redraw ]]","action":"webtop-render full"},
+  "desktop.partial":{"icon":"󰍹","label":"Partial redraws","when":"[[ -e ~/.config/omarchy/webtop-full-redraw ]]","action":"webtop-render partial"},
   "desktop.history":{"icon":"󰂚","label":"Recent alerts","action":"omarchy-shell notifications showHistory"},
   "desktop.silence":{"icon":"󰂛","label":"Silence alerts","when":"[[ $(omarchy-shell notifications isDnd) != on ]]","action":"omarchy-shell notifications setDnd on"},
   "desktop.resume":{"icon":"󰂚","label":"Resume alerts","when":"[[ $(omarchy-shell notifications isDnd) == on ]]","action":"omarchy-shell notifications setDnd off"},

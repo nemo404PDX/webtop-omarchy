@@ -20,7 +20,9 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
       if [[ $WEBTOP_SESSION == omarchy ]]; then
         export WAYLAND_DISPLAY=$(hyprctl instances -j | jq -r ".[0].wl_socket")
         source /etc/profile.d/webtop.sh
-        hyprctl getoption debug:damage_tracking -j | jq -e ".int == 1" >/dev/null
+        redraw=partial
+        if [[ -e $HOME/.config/omarchy/webtop-full-redraw ]]; then redraw=full; fi
+        test "$(webtop-render status)" = "$redraw"
         # Construct a dispatcher without changing the active workspace.
         test "$(hyprctl eval "assert(o.workspaces.focus(2, nil))")" = ok
         test "$(omarchy-shell shell ping)" = ok

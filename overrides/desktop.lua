@@ -20,9 +20,11 @@ function o.workspaces.focus(slot, monitorName)
     return hl.dsp.focus({ workspace = slot })
 end
 
--- Repaint the whole monitor on damage. Nested SHM buffers may contain
--- older frames outside a partial redraw.
-hl.config({ debug = { damage_tracking = 1 } })
+-- Keep continuous scheduling for typing. Full redraws are a fallback for
+-- hosts where partial redraws leave stale pixels in shared memory.
+local full = io.open(os.getenv("HOME") .. "/.config/omarchy/webtop-full-redraw", "r")
+hl.config({ debug = { damage_tracking = full and 1 or 2 } })
+if full then full:close() end
 
 -- Some Mac browser sessions send Option+digit as plain text.
 for i = 1, 9 do

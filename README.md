@@ -160,6 +160,14 @@ This independent adaptation uses [LinuxServer Webtop](https://docs.linuxserver.i
 
 To change versions, review the pinned source, menu format and IPC methods together. Test the new build with `COMPOSE_PROJECT_NAME=wo-shell WEBTOP_PORT=3443 sh session.sh omarchy` and run `COMPOSE_PROJECT_NAME=wo-shell sh check.sh`. Verify F2, F3, F4, launching Chromium and Foot, and persistence after a restart. Stop the test using `docker compose -p wo-shell down`.
 
+## Performance
+
+Omarchy redraws changed areas by default. If you see flicker or stale pixels, choose **Ctrl + Space → Desktop → Full redraws**. To switch back, choose **Partial redraws** in the same menu. Both changes apply immediately and persist in the home volume across restarts and theme switches. In Foot you can also run `webtop-render status`, `webtop-render full` or `webtop-render partial`.
+
+From the Mac repo directory, run `sh performance.sh` for a ten-second sample or `sh performance.sh 30` for a longer one. It reports compositor resolution, configured refresh rate, average container CPU (100% is one logical core) and container memory including cache. It does not measure browser latency or total Mac memory. Compare modes with the same window size and workload, after the notification fades. Partial redraws can reduce work for small updates, but measured idle CPU varies with the session and display size.
+
+On Retina displays, keep CSS scaling enabled and reduce the browser window size if rendering slows. The desktop uses CPU rendering. Giving Docker more memory alone may have little effect when the bottleneck is redrawing pixels.
+
 ## Graphics and rebuilds
 
 The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailable on this Docker Desktop VM. The build uses Hyprland 0.56.1 and Aquamarine 0.14.0 with [third-party shared-memory and surfaceless EGL patches](https://github.com/BlackFireAlex/omarchy-android/tree/0f4cee8336559f2bd54d805ccd44b68ff4d8658e/patches). Only those two patches are applied. Source revisions and patch hashes live in `wayland/compile.sh`. The Dockerfile pins the base image by digest. Arch packages roll forward, so builds at different times can install different versions. Review the digest and rebuild periodically for browser and system updates.
