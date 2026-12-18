@@ -7,6 +7,26 @@ case "$endpoint" in
 esac
 curl --cacert .tls/root.pem -fSs --retry 5 --retry-connrefused --max-time 5 "https://$endpoint/" -o /dev/null
 curl --cacert .tls/root.pem -fsS "https://localhost:${endpoint##*:}/" -o /dev/null
-docker compose exec -T -u abc desktop sh -ec '
-  i3-msg -s "/config/.XDG/i3/ipc-socket.$(pgrep -x i3)" -t get_tree
-' | tr ',' '\n' | grep -E '"name":".*Chromium'
+docker compose exec -T -u abc desktop bash -euo pipefail -c '
+  export XDG_RUNTIME_DIR=/config/.XDG
+  case "${WEBTOP_SESSION:-i3}" in
+    hyprland)
+      export PATH="/opt/sw/bin:$PATH" LD_LIBRARY_PATH=/opt/sw/lib
+      export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance")
+      hyprctl monitors -j | jq -e ".[] | select(.name | startswith(\"WAYLAND-\")) | [.name,.width,.height]"
+      hyprctl configerrors -j | jq -e "all(.[]; length == 0)" >/dev/null
+      hyprctl clients -j | jq -e ".[] | select(.mapped and (.class | test(\"chromium\"; \"i\"))) | .title"
+      pgrep -x qs >/dev/null
+      ;;
+    sway)
+      export SWAYSOCK="$XDG_RUNTIME_DIR/sway-ipc.$(id -u).$(pgrep -x sway).sock"
+      swaymsg -t get_tree | jq -e ".. | objects | select(.app_id == \"chromium\") | .name"
+      pgrep -x qs >/dev/null
+      ;;
+    i3)
+      i3-msg -s "$XDG_RUNTIME_DIR/i3/ipc-socket.$(pgrep -x i3)" -t get_tree |
+        tr "," "\\n" | grep -E "\"name\":\".*Chromium"
+      ;;
+    *) exit 1 ;;
+  esac
+'

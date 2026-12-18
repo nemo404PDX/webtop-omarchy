@@ -6,4 +6,7 @@ if ! pgrep -x chromium >/dev/null; then
         if [ -L "$link" ]; then unlink "$link"; fi
     done
 fi
-exec chromium --no-first-run --disable-session-crashed-bubble file:///opt/webtop/start.html
+if [[ ${PIXELFLUX_WAYLAND:-} == true ]]; then
+    set -- --ozone-platform=wayland --disable-gpu --no-sandbox --test-type --password-store=basic
+fi
+exec chromium "$@" --no-first-run --hide-crash-restore-bubble file:///opt/webtop/start.html

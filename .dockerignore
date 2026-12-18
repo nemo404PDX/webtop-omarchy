@@ -2,3 +2,5 @@
 !i3.conf
 !start.html
 !launch.sh
+!wayland/
+!.renderer/

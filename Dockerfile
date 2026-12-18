@@ -1,5 +1,31 @@
-FROM lscr.io/linuxserver/webtop:arch-i3@sha256:1fb302d4d02821927015b3d29a2bb1d58a64482b8075c8ddc4ccf49f06a8a4ae
+FROM lscr.io/linuxserver/webtop:arch-i3@sha256:1fb302d4d02821927015b3d29a2bb1d58a64482b8075c8ddc4ccf49f06a8a4ae AS upstream
+
+FROM upstream AS i3
 COPY launch.sh i3.conf start.html /opt/webtop/
 RUN sed -i 's|/usr/bin/i3 |/usr/bin/i3 -c /opt/webtop/i3.conf |' /defaults/startwm.sh && \
     grep -q /opt/webtop/i3.conf /defaults/startwm.sh && \
     i3 -C -c /opt/webtop/i3.conf
+
+FROM upstream AS base
+RUN pacman -Syu --needed --noconfirm hyprland quickshell grim jq wl-clipboard && \
+    pacman -Scc --noconfirm
+
+FROM base AS compiler
+RUN pacman -S --needed --noconfirm base-devel cmake ninja git hyprwayland-scanner wayland-protocols libdisplay-info libliftoff vulkan-headers
+WORKDIR /tmp
+COPY wayland/compile.sh wayland/export-renderer.sh /opt/
+ARG JOBS=3
+RUN bash /opt/compile.sh
+
+FROM scratch AS binaries
+COPY --from=compiler /renderer/ /
+
+FROM base AS sway
+ENV PIXELFLUX_WAYLAND=true WEBTOP_SESSION=sway
+COPY launch.sh start.html /opt/webtop/
+COPY wayland/shell.qml wayland/sway.conf wayland/hyprland.lua /opt/webtop/
+COPY wayland/session.sh /defaults/startwm_wayland.sh
+
+FROM sway AS hyprland
+ENV WEBTOP_SESSION=hyprland
+COPY .renderer/ /opt/sw/
