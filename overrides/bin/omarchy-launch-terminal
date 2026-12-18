@@ -1,0 +1,15 @@
+#!/bin/bash
+# Map the flags used by upstream omarchy-launch-tui to Foot, without systemd.
+set -eu
+args=()
+while (( $# )); do
+  case "$1" in
+    --dir=*) args+=("--working-directory=${1#--dir=}") ;;
+    --app-id=*|--title=*) args+=("$1") ;;
+    --pid=*) ;;
+    -e|--) shift; break ;;
+    *) break ;;
+  esac
+  shift
+done
+exec foot "${args[@]}" -- "$@"

@@ -1,6 +1,19 @@
 # webtop-omarchy
 
-An Omarchy-inspired Arch Linux ARM desktop for Apple Silicon. Hyprland runs nested under Selkies in [LinuxServer Webtop](https://docs.linuxserver.io/images/docker-webtop/). A small custom Quickshell panel provides workspace selection, a clock and buttons for Foot and Chromium. Upstream Omarchy's shell, menus, apps and update system are still separate work.
+A browser desktop for Apple Silicon built with the official [Omarchy 4.6.1 shell](https://github.com/omacom/omarchy/tree/v4.6.1/shell), Hyprland, Arch Linux ARM, and [LinuxServer Webtop](https://docs.linuxserver.io/images/docker-webtop/). Selkies streams the session through Caddy. This is an independent container adaptation. It uses Webtop's s6 services and the Arch Linux ARM repositories.
+
+## First launch
+
+An empty workspace opens in Tokyo Night. Click the Omarchy icon at the upper left or press **Control + Space**. Launch Terminal or Chromium from this menu, or choose Apps for a searchable grid. On a Mac, hold Fn if your function keys control hardware.
+
+| Shortcut | Action |
+| --- | --- |
+| Ctrl + Space or F2 | Open the Omarchy menu |
+| F3 | Search installed apps |
+| F4 | Preview and select a theme |
+| Option + Enter | Open Foot |
+
+In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. The wallpaper is generated from the upstream logo and palette. The original video wallpaper packs and browser recoloring are outside this build. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
 
 ## Run
 
@@ -14,7 +27,7 @@ The first Hyprland build compiles C++ in Docker and can take several minutes. Al
 
 Approve the HTTPS trust prompt after checking the printed certificate name. The script creates a local certificate on first run, adds its root to your login Keychain for SSL, starts Compose and checks both URLs. Re-running it reuses the certificate. No Homebrew packages are required.
 
-Open [localhost](https://localhost:3001/) or [127.0.0.1](https://127.0.0.1:3001/). Restart your browser if it has cached a warning. Firefox should have automatic trust of third-party OS roots enabled in Privacy & Security. Run `sh check.sh` after startup to check both URLs against the project root and list Chromium windows.
+Open [localhost](https://localhost:3001/) or [127.0.0.1](https://127.0.0.1:3001/). Restart your browser if it has cached a warning. Firefox should have automatic trust of third-party OS roots enabled in Privacy & Security. Run `sh check.sh` after startup to check both URLs against the project root and verify the compositor, shell IPC, bar, active theme, cursor mode and frame settings.
 
 Caddy publishes only the loopback port and proxies HTTP and WebSockets to desktop:3000 on the shared Compose network. The desktop has no published ports. Only Caddy mounts the server key, read-only. The one-use signing key is discarded after issuance. Keep .tls private and generate fresh files per machine.
 
@@ -26,22 +39,29 @@ mv .tls ".tls-$(date +%s)"
 sh setup.sh
 ```
 
-Remove any obsolete Webtop Omarchy Local certificate from the login Keychain using Keychain Access. On other platforms, use `sh setup-tls.sh` with OpenSSL 3, trust .tls/root.pem using your OS certificate settings and run `sh session.sh hyprland`.
+Remove any obsolete Webtop Omarchy Local certificate from the login Keychain using Keychain Access. On other platforms, use `sh setup-tls.sh` with OpenSSL 3, trust .tls/root.pem using your OS certificate settings and run `sh session.sh omarchy`.
 
 Keep the port on loopback. Anyone with access can control the desktop without a password. Chromium runs with its browser sandbox disabled and basic password storage in all three sessions. Avoid sensitive logins and untrusted sites.
 
 ## Change session
 
-Save your work first. Switching sessions recreates the desktop and closes its windows. All three share the same home volume. The selection applies to that invocation. Plain Compose builds and setup default to Hyprland.
+Save your work first. Switching sessions recreates the desktop and closes its windows. All three share the same home volume. The selection applies to that invocation. Plain Compose builds and setup default to Omarchy. Run setup before the first Compose build to prepare the local renderer binaries.
 
 | Command | Session |
 | --- | --- |
-| `sh session.sh hyprland` | Software-rendered Hyprland on Wayland |
+| `sh session.sh omarchy` | Official Quickshell desktop, app grid and themes |
+| `sh session.sh hyprland` | Previous lightweight panel and Chromium start page |
 | `sh session.sh sway` | Sway on Wayland with the same panel |
 | `sh session.sh i3` | Original i3 on X11 |
-| `sh check.sh` | Check TLS and the running desktop with Chromium open |
+| `sh check.sh` | Check TLS and the active shell. Fallback sessions expect Chromium open |
 
 To test a separate profile, use `COMPOSE_PROJECT_NAME=wo-trial WEBTOP_PORT=3443 sh session.sh sway`. Stop that session with `docker compose -p wo-trial down`.
+
+## Upstream and overrides
+
+The Dockerfile fetches Omarchy commit `9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c` into the build stage. The runtime tree lives under /opt/omarchy. Changes are kept in `overrides/` and applied to the image by `install.sh`. The overrides disable the theme preview shader mask for Qt software rendering, provide a smaller menu and bar, launch desktop entries without systemd scopes, and render the official templates without system-wide provisioning. Hardware controls, lock, idle and OS updates are excluded. Avoid running distro provisioning or updater scripts against the container.
+
+To change versions, review the pinned source, menu format and IPC methods together. Test the new build with `COMPOSE_PROJECT_NAME=wo-shell WEBTOP_PORT=3443 sh session.sh omarchy` and run `COMPOSE_PROJECT_NAME=wo-shell sh check.sh`. Verify F2, F3, F4, launching Chromium and Foot, and persistence after a restart. Stop the test using `docker compose -p wo-shell down`.
 
 ## Graphics and rebuilds
 
@@ -53,7 +73,7 @@ The generated .renderer directory is local to this CPU architecture and excluded
 
 ```sh
 docker build --target binaries --output type=local,dest=.renderer .
-sh session.sh hyprland
+sh session.sh omarchy
 ```
 
 ## Keyboard

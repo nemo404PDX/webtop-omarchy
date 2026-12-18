@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Keyboard Shortcuts
+Icon=input-keyboard
+Exec=webtop-keys
+Categories=Utility;

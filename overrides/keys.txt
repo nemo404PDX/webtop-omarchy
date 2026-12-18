@@ -1,0 +1,16 @@
+ WEBTOP  /  OMARCHY
+
+ Ctrl + Space, F2  Omarchy menu
+ F3                App grid
+ Alt + K           Keyboard shortcuts
+ F4                Theme picker
+ Alt + Enter       Foot terminal
+ Alt + B           Chromium
+ Alt + 1–9         Select workspace
+ Alt + Shift + 1–9 Move window
+ Alt + arrows      Focus window
+ Alt + V           Toggle floating
+ Alt + F           Fullscreen
+ Alt + W           Close window
+
+ Use Option for Alt and Fn for function keys on a Mac. Press Enter to close.

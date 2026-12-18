@@ -1,0 +1,42 @@
+#!/bin/bash
+# Render the upstream palette and templates without invoking host settings.
+set -euo pipefail
+[[ $# == 1 ]] || { echo 'Usage: omarchy-theme-set NAME' >&2; exit 2; }
+name=${1,,}
+name=${name// /-}
+[[ $name =~ ^[a-z0-9-]+$ && -f $OMARCHY_PATH/themes/$name/colors.toml ]] || exit 2
+base=$HOME/.local/state/omarchy/current
+mkdir -p "$base"
+exec 9>"$base/.webtop.lock"
+flock 9
+cd "$base"
+stage=$(mktemp -d "$base/.theme.XXXXXX")
+trap 'rm -rf -- "$stage"' EXIT
+cp -R "$OMARCHY_PATH/themes/$name/." "$stage/"
+# The template generator uses a fixed staging directory.
+[[ ! -e next-theme && ! -L next-theme ]] || { echo "Theme staging path in use" >&2; exit 1; }
+ln -s "$stage" next-theme
+trap 'unlink next-theme; rm -rf -- "$stage"' EXIT
+omarchy-theme-set-templates
+test -s "$stage/foot.ini" && test -s "$stage/hyprland.lua" && test -s "$stage/shell.toml" || exit 1
+bg=$(omarchy-theme-color --file "$stage/colors.toml" background)
+fg=$(omarchy-theme-color --file "$stage/colors.toml" accent)
+mkdir -p "$base/wallpapers"
+wall="$base/wallpapers/$name.png"
+if [[ ! -s $wall ]]; then
+  sed "s/#000\"/$fg\"/g" "$OMARCHY_PATH/logo.svg" | magick -background none svg:- -resize 540x -gravity center -background "$bg" -extent 2560x1440 -alpha remove "$stage/wall.png"
+  mv "$stage/wall.png" "$wall"
+fi
+unlink next-theme
+trap - EXIT
+if [[ -e theme || -L theme ]]; then mv -T theme "$stage.old"; fi
+mv -T "$stage" theme
+rm -rf -- "$stage.old"
+printf '%s\n' "$name" >theme.name
+ln -sfn "$wall" background
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  hyprctl reload >/dev/null
+  omarchy-shell -q shell applyTheme "$(base64 -w0 theme/colors.toml)" "$(base64 -w0 theme/shell.toml)" || true
+  omarchy-shell -q background setInstant "$wall" || true
+  omarchy-theme-set-foot || true
+fi

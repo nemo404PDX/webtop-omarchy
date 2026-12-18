@@ -29,3 +29,15 @@ COPY wayland/session.sh /defaults/startwm_wayland.sh
 FROM sway AS hyprland
 ENV WEBTOP_SESSION=hyprland SELKIES_ENABLE_CURSORS="false|locked"
 COPY .renderer/ /opt/sw/
+
+FROM base AS omarchy-source
+RUN git init -q /src && git -C /src fetch --depth=1 https://github.com/omacom/omarchy.git 9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c && \
+    git -C /src checkout -q FETCH_HEAD -- shell bin default config themes icons LICENSE version logo.svg && rm -rf /src/.git
+
+FROM hyprland AS omarchy
+RUN pacman -S --needed --noconfirm inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-imageformats imagemagick libqalculate ripgrep fd && pacman -Scc --noconfirm
+COPY --from=omarchy-source /src/ /opt/omarchy/
+RUN pacman -S --needed --noconfirm socat && pacman -Scc --noconfirm
+ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy
+COPY overrides/ /opt/webtop/overrides/
+RUN bash /opt/webtop/overrides/install.sh

@@ -1,0 +1,2 @@
+#!/bin/sh
+exec foot -T Shortcuts sh -c 'cat /opt/webtop/overrides/keys.txt; read -r line'

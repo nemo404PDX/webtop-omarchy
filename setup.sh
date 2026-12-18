@@ -23,7 +23,7 @@ if ! verify localhost || ! verify 127.0.0.1; then
     esac
     verify localhost && verify 127.0.0.1 || { echo 'Keychain verification failed.' >&2; exit 1; }
 fi
-sh session.sh "${WEBTOP_SESSION:-hyprland}"
+sh session.sh "${WEBTOP_SESSION:-omarchy}"
 docker compose restart caddy
 endpoint=$(docker compose port caddy 443)
 /usr/bin/curl -fsS --retry 8 --retry-connrefused --retry-delay 1 "https://$endpoint/" -o /dev/null

@@ -1,0 +1,22 @@
+#!/bin/bash
+set -eu
+cd /opt/webtop/overrides
+install -m644 menu.json /opt/omarchy/default/omarchy/omarchy-menu.jsonc
+install -m644 shell.json /opt/omarchy/config/omarchy/shell.json
+install -m644 /opt/omarchy/default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy.ttf
+install -m644 fonts.conf /etc/fonts/conf.d/48-webtop.conf
+install -m644 profile.sh /etc/profile.d/webtop.sh
+install -m755 bin/* /usr/local/bin/
+ln -s /usr/bin/foot /usr/local/bin/xdg-terminal-exec
+fc-cache -f
+# Keep the tested Hyprland graphics path, replace only the desktop UI.
+sed -i '/^exec .*Hyprland/i source /etc/profile.d/webtop.sh\nwebtop-init' /defaults/startwm_wayland.sh
+sed -i 's|qs -p /opt/webtop/shell.qml|qs -p /opt/omarchy/shell/shell.qml|; /hl.exec_cmd("bash .*launch.sh")/d' /opt/webtop/hyprland.lua
+cat desktop.lua >> /opt/webtop/hyprland.lua
+# The software scene graph has no shader mask support. Draw the actual preview.
+sed -i 's/layer.enabled: maskShape.layer.enabled/layer.enabled: false/' /opt/omarchy/shell/plugins/image-picker/ImagePicker.qml
+install -m755 bin/omarchy-theme-set /opt/omarchy/bin/omarchy-theme-set
+install -m644 webtop-themes.desktop webtop-keys.desktop /usr/share/applications/
+install -m755 bin/omarchy-launch-terminal /opt/omarchy/bin/omarchy-launch-terminal
+# Align the browser's local welcome page with the new launch bindings.
+sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html

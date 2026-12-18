@@ -2,7 +2,7 @@ services:
   desktop:
     build:
       context: .
-      target: ${WEBTOP_SESSION:-hyprland}
+      target: ${WEBTOP_SESSION:-omarchy}
     hostname: webtop-omarchy
     environment:
       PUID: "1000"

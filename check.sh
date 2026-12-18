@@ -10,14 +10,23 @@ curl --cacert .tls/root.pem -fsS "https://localhost:${endpoint##*:}/" -o /dev/nu
 docker compose exec -T -u abc desktop bash -euo pipefail -c '
   export XDG_RUNTIME_DIR=/config/.XDG
   case "${WEBTOP_SESSION:-i3}" in
-    hyprland)
+    hyprland|omarchy)
       export PATH="/opt/sw/bin:$PATH" LD_LIBRARY_PATH=/opt/sw/lib
       export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance")
       hyprctl monitors -j | jq -e ".[] | select(.name | startswith(\"WAYLAND-\")) | [.name,.width,.height]"
       hyprctl configerrors -j | jq -e "all(.[]; length == 0)" >/dev/null
       hyprctl getoption debug:vfr -j | jq -e ".int == 0 or .bool == false" >/dev/null
       hyprctl getoption cursor:no_hardware_cursors -j | jq -e ".int == 1" >/dev/null
-      hyprctl clients -j | jq -e ".[] | select(.mapped and (.class | test(\"chromium\"; \"i\"))) | .title"
+      if [[ $WEBTOP_SESSION == omarchy ]]; then
+        export WAYLAND_DISPLAY=$(hyprctl instances -j | jq -r ".[0].wl_socket")
+        source /etc/profile.d/webtop.sh
+        test "$(omarchy-shell shell ping)" = ok
+        hyprctl layers | grep "namespace: omarchy-bar,"
+        test -s "$HOME/.local/state/omarchy/current/theme/shell.toml"
+        omarchy-theme-current
+      else
+        hyprctl clients -j | jq -e ".[] | select(.mapped and (.class | test(\"chromium\"; \"i\"))) | .title"
+      fi
       pgrep -x qs >/dev/null
       ;;
     sway)

@@ -1,0 +1,8 @@
+#!/bin/bash
+set -eu
+mkdir -p ~/.config/{omarchy/{plugins,themes},foot}
+if [[ ! -e ~/.config/foot/foot.ini ]]; then
+  cp "$OMARCHY_PATH/config/foot/foot.ini" ~/.config/foot/
+fi
+name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
+omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
