@@ -20,3 +20,4 @@ install -m644 webtop-themes.desktop webtop-keys.desktop /usr/share/applications/
 install -m755 bin/omarchy-launch-terminal /opt/omarchy/bin/omarchy-launch-terminal
 # Align the browser's local welcome page with the new launch bindings.
 sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html
+bash /opt/webtop/overrides/terminal.sh

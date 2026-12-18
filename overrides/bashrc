@@ -1,0 +1,10 @@
+# Loaded by interactive Bash before personal ~/.bashrc.
+[[ $EUID != 0 && $HOME == /config && -z ${_webtop_bash_loaded:-} ]] || return
+_webtop_bash_loaded=1
+export OMARCHY_PATH=/opt/omarchy
+export EDITOR=nvim VISUAL=nvim BAT_THEME=ansi
+source "$OMARCHY_PATH/default/bash/shell"
+source /etc/webtop-aliases
+source "$OMARCHY_PATH/default/bash/init"
+bind -f "$OMARCHY_PATH/default/bash/inputrc"
+alias y=yazi

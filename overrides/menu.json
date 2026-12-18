@@ -1,6 +1,11 @@
 {
   "apps":{"icon":"󰀻","label":"Applications","provider":"apps","action":"omarchy-shell omarchy.dock apps"},
   "terminal":{"icon":"","label":"Terminal","action":"foot"},
+  "files":{"icon":"󰉋","label":"Files","action":"thunar"},
+  "editor":{"icon":"","label":"Neovim","action":"foot nvim"},
+  "yazi":{"icon":"󰇥","label":"Yazi","action":"foot env EDITOR=nvim yazi"},
+  "tmux":{"icon":"","label":"Tmux","action":"foot tmux new-session -A -s Work"},
+  "monitor":{"icon":"󰍛","label":"System monitor","action":"foot btop"},
   "browser":{"icon":"","label":"Chromium","action":"bash /opt/webtop/launch.sh"},
   "theme":{"icon":"󰸌","label":"Themes","action":"webtop-themes"},
   "keys":{"icon":"","label":"Keyboard shortcuts","action":"webtop-keys"}

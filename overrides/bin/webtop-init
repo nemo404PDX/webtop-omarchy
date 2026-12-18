@@ -6,3 +6,4 @@ if [[ ! -e ~/.config/foot/foot.ini ]]; then
 fi
 name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
 omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
+webtop-init-tools

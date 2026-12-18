@@ -15,6 +15,22 @@ An empty workspace opens in Tokyo Night. Click the Omarchy icon at the upper lef
 
 In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. The wallpaper is generated from the upstream logo and palette. The original video wallpaper packs and browser recoloring are outside this build. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
 
+## Desktop tools
+
+The dock starts hidden. Use Ctrl + Space to launch Files (Thunar), Neovim, Yazi, Tmux or System monitor (btop). F3 still opens the app grid. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
+
+Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prompt and selected aliases. Personal ~/.bashrc settings load afterwards. First launch seeds missing Starship, tmux and btop files in ~/.config without replacing existing ones. The btop palette follows the active theme when opened. It runs without elevated capabilities, so some counters may be unavailable. Neovim uses the standard Arch package without a plugin bootstrap.
+
+| Command | Action |
+| --- | --- |
+| `n file` | Edit with Neovim |
+| `t` | Attach to tmux or create Work |
+| `y` | Browse with Yazi |
+| `ls`, `lt` | List files or show a tree with eza |
+| `ff`, `eff` | Find with fzf and bat previews, or edit the selection |
+| `z name` | Jump to a previously visited directory using zoxide |
+| `g` | Run Git |
+
 ## Run
 
 On macOS with Docker Desktop running, run this from the repository root.

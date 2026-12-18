@@ -1,0 +1,13 @@
+#!/bin/bash
+set -eu
+cd "$HOME"
+mkdir -p .config/{tmux,btop/themes}
+for file in starship.toml tmux/tmux.conf btop/btop.conf; do
+  if [[ ! -e .config/$file && ! -L .config/$file ]]; then
+    cp "$OMARCHY_PATH/config/$file" ".config/$file"
+  fi
+done
+theme=.config/btop/themes/current.theme
+if [[ ! -e $theme && ! -L $theme ]]; then
+  ln -s "$HOME/.local/state/omarchy/current/theme/btop.theme" "$theme"
+fi
