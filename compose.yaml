@@ -3,7 +3,7 @@ services:
     build:
       context: .
       target: ${WEBTOP_SESSION:-omarchy}
-    hostname: webtop-omarchy
+    hostname: omarchy
     environment:
       PUID: "1000"
       PGID: "1000"

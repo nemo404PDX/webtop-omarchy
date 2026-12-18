@@ -7,7 +7,7 @@ case "$endpoint" in
 esac
 curl --cacert .tls/root.pem -fSs --retry 5 --retry-connrefused --max-time 5 "https://$endpoint/" -o /dev/null
 curl --cacert .tls/root.pem -fsS "https://localhost:${endpoint##*:}/" -o /dev/null
-docker compose exec -T -u abc desktop bash -euo pipefail -c '
+docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
   export XDG_RUNTIME_DIR=/config/.XDG
   case "${WEBTOP_SESSION:-i3}" in
     hyprland|omarchy)
@@ -18,8 +18,14 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
       hyprctl getoption debug:vfr -j | jq -e ".int == 0 or .bool == false" >/dev/null
       hyprctl getoption cursor:no_hardware_cursors -j | jq -e ".int == 1" >/dev/null
       if [[ $WEBTOP_SESSION == omarchy ]]; then
+        test "$(whoami)" = omarchy
+        test "$(hostname)" = omarchy
+        test "$(id -g)" = 1000
+        test "$HOME" = /config
         export WAYLAND_DISPLAY=$(hyprctl instances -j | jq -r ".[0].wl_socket")
         source /etc/profile.d/webtop.sh
+        test "$(omarchy-version)" = "$(cat /opt/omarchy/version)"
+        fastfetch --config /etc/fastfetch/config.jsonc --logo none --pipe true | grep -F "Omarchy $(omarchy-version)"
         redraw=partial
         if [[ -e $HOME/.config/omarchy/webtop-full-redraw ]]; then redraw=full; fi
         test "$(webtop-render status)" = "$redraw"

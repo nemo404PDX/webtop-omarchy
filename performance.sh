@@ -6,7 +6,7 @@ seconds=${1:-10}
 case "$seconds" in
   *[!0-9]*|0*|'') echo 'Usage: sh performance.sh [positive whole seconds]' >&2; exit 2 ;;
 esac
-docker compose exec -T -u abc desktop bash -euo pipefail -s -- "$seconds" <<'SAMPLE'
+docker compose exec -T -u 1000 desktop bash -euo pipefail -s -- "$seconds" <<'SAMPLE'
 [[ ${WEBTOP_SESSION:-} == omarchy ]] || { echo "Select the Omarchy session first." >&2; exit 1; }
 source /etc/profile.d/webtop.sh
 export XDG_RUNTIME_DIR=/config/.XDG LD_LIBRARY_PATH=/opt/sw/lib

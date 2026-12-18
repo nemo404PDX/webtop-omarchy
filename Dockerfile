@@ -31,8 +31,11 @@ ENV WEBTOP_SESSION=hyprland SELKIES_ENABLE_CURSORS="false|locked"
 COPY .renderer/ /opt/sw/
 
 FROM base AS omarchy-source
-RUN git init -q /src && git -C /src fetch --depth=1 https://github.com/omacom/omarchy.git 9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c && \
-    git -C /src checkout -q FETCH_HEAD -- shell bin default config themes icons LICENSE version logo.svg && rm -rf /src/.git
+ARG OMARCHY_VERSION=4.6.1
+RUN git init -q /src && git -C /src fetch --depth=1 https://github.com/omacom/omarchy.git "refs/tags/v$OMARCHY_VERSION" && \
+    test "$(git -C /src rev-parse FETCH_HEAD^{commit})" = 9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c && \
+    git -C /src checkout -q FETCH_HEAD -- shell bin default config themes icons LICENSE version logo.svg && \
+    printf '%s\n' "$OMARCHY_VERSION" >/src/version && rm -rf /src/.git
 
 # Only extract architecture-independent images and their license.
 FROM base AS stills
@@ -45,7 +48,7 @@ RUN pacman -S --needed --noconfirm inotify-tools ttf-jetbrains-mono-nerd qt6-mul
 COPY --from=omarchy-source /src/ /opt/omarchy/
 RUN pacman -S --needed --noconfirm socat && pacman -Scc --noconfirm
 RUN pacman -S --needed --noconfirm neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip && pacman -Scc --noconfirm
-RUN pacman -S --needed --noconfirm slurp wtype libnotify && pacman -Scc --noconfirm
+RUN pacman -S --needed --noconfirm slurp wtype libnotify inetutils fastfetch && pacman -Scc --noconfirm
 COPY --from=stills /usr/share/omarchy/themes/ /usr/share/omarchy/themes/
 COPY --from=stills /usr/share/licenses/omarchy-themes-backgrounds/ /usr/share/licenses/omarchy-themes-backgrounds/
 ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy

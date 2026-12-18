@@ -1,6 +1,8 @@
 #!/bin/bash
 set -eu
 cd /opt/webtop/overrides
+install -Dm644 fastfetch.jsonc /etc/fastfetch/config.jsonc
+install -m755 bin/omarchy-version /opt/omarchy/bin/omarchy-version
 install -m644 menu.json /opt/omarchy/default/omarchy/omarchy-menu.jsonc
 install -m644 shell.json /opt/omarchy/config/omarchy/shell.json
 install -m644 /opt/omarchy/default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy.ttf
@@ -24,3 +26,4 @@ bash /opt/webtop/overrides/terminal.sh
 install -m755 bin/omarchy-capture-screenshot /opt/omarchy/bin/omarchy-capture-screenshot
 # Quickshell invokes the background row provider by absolute path.
 install -m755 bin/omarchy-theme-bg-* /opt/omarchy/bin/
+bash /opt/webtop/overrides/identity.sh

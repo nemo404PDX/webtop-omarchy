@@ -1,0 +1,9 @@
+{
+  "logo": { "type": "builtin", "source": "Omarchy" },
+  "modules": [
+    "title", "separator",
+    { "type": "command", "key": "Desktop", "text": "echo Omarchy $(/opt/omarchy/bin/omarchy-version)" },
+    "os", "kernel", "uptime", "packages", "shell", "wm", "terminal",
+    "cpu", "memory", "break", "colors"
+  ]
+}
