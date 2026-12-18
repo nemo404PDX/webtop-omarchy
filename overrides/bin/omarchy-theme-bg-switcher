@@ -1,0 +1,5 @@
+#!/bin/bash
+# omarchy:summary=Choose a still wallpaper
+# omarchy:aliases=omarchy background
+if [[ ${1:-} == --print-rows ]]; then exec webtop-wallpaper rows; fi
+exec webtop-wallpaper open

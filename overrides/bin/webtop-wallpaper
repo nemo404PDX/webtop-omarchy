@@ -1,0 +1,48 @@
+#!/bin/bash
+# The native picker reads path + preview path (TSV) and scales images on demand.
+set -euo pipefail
+base=$HOME/.local/state/omarchy/current
+case ${1:-} in
+  open) exec omarchy-shell shell summon omarchy.image-picker '{"source":"backgrounds"}' ;;
+  resolve) name=${2:?} ;; # Caller already holds the theme lock.
+  set|rows|next)
+    exec 9>"$base/.webtop.lock"
+    flock 9
+    name=$(<"$base/theme.name") ;;
+  *) exit 2 ;;
+esac
+[[ $name =~ ^[a-z0-9-]+$ ]] || exit 2
+pref=$base/wallpapers/$name.choice
+stock=/usr/share/omarchy/themes/$name/backgrounds
+mapfile -d '' -t files < <(
+  for dir in "$stock" "$HOME/.config/omarchy/backgrounds/$name" /shared/Wallpapers "/shared/Wallpapers/$name"; do
+    [[ -d $dir && ! -L $dir ]] || continue
+    find "$dir" -maxdepth 1 -type f ! -name '.*' \
+      \( -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.webp' -o -iname '*.png' \) \
+      ! -name $'*\t*' ! -name $'*\n*' -print0 | LC_ALL=C sort -zV
+  done
+)
+(( ${#files[@]} )) || exit 1
+if [[ $1 == rows ]]; then
+  for path in "${files[@]}"; do printf '%s\t%s\n' "$path" "$path"; done
+  exit
+fi
+case $1 in
+  resolve) wanted=$(readlink "$pref" || true) ;;
+  next) wanted=$(readlink "$base/background" || true) ;;
+  set) wanted=${2:?} ;;
+esac
+choice=${files[0]}
+for i in "${!files[@]}"; do
+  if [[ ${files[i]} == "$wanted" ]]; then
+    if [[ $1 == next ]]; then choice=${files[(i+1) % ${#files[@]}]}; else choice=$wanted; fi
+    break
+  fi
+done
+if [[ $1 == resolve ]]; then printf '%s\n' "$choice"; exit; fi
+# Reject a stale picker selection if the theme or file changed.
+[[ $1 != set || $choice == "$wanted" ]] || exit 1
+mkdir -p "$base/wallpapers"
+omarchy-shell -q background setInstant "$choice"
+ln -sfn "$choice" "$pref"
+ln -sfn "$choice" "$base/background"

@@ -4,6 +4,7 @@
  F3                App grid
  Alt + K           Keyboard shortcuts
  F4                Theme picker
+ F5 or Shift + F4  Wallpaper picker
  F6                Clipboard history
  F7 / Shift + F7   Replay / dismiss notifications
  F8 / F9           Save region / screen to ~/Pictures/Screenshots

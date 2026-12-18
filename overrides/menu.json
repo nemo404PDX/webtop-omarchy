@@ -18,5 +18,6 @@
   "desktop.resume":{"icon":"󰂚","label":"Resume alerts","when":"[[ $(omarchy-shell notifications isDnd) == on ]]","action":"omarchy-shell notifications setDnd off"},
   "desktop.dismiss":{"icon":"󰎟","label":"Dismiss alerts","action":"omarchy-shell notifications dismissAll"},
   "theme":{"icon":"󰸌","label":"Themes","action":"webtop-themes"},
+  "wallpaper":{"icon":"","label":"Wallpaper","action":"webtop-wallpaper open"},
   "keys":{"icon":"","label":"Keyboard shortcuts","action":"webtop-keys"}
 }

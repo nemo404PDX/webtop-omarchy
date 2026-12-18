@@ -10,6 +10,7 @@ webtop-init-tools
 
 # Leave existing home files and personal bookmarks intact.
 if mountpoint -q /shared; then
+  mkdir -p /shared/Wallpapers || echo "Cannot create shared wallpaper folder" >&2
   if [[ ! -e ~/Shared && ! -L ~/Shared ]]; then
     ln -s /shared ~/Shared
   fi

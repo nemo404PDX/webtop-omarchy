@@ -11,9 +11,18 @@ An empty workspace opens in Tokyo Night. Click the Omarchy icon at the upper lef
 | Ctrl + Space or F2 | Open the Omarchy menu |
 | F3 | Search installed apps |
 | F4 | Preview and select a theme |
+| F5 or Shift + F4 | Choose a wallpaper for this theme |
 | Option + Enter | Open Foot |
 
-In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. The wallpaper is generated from the upstream logo and palette. The original video wallpaper packs and browser recoloring are outside this build. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
+In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. Webtop includes the official still wallpapers. Video loops, intros and browser recoloring are disabled. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
+
+## Wallpapers
+
+Press **F5** or **Shift + F4**, or choose **Wallpaper** in the Omarchy menu. Browse with the arrow keys and press Enter to apply or Escape to cancel. Each theme starts with its first numbered image. Your selections persist independently in the home volume. Run `omarchy theme bg next` to cycle.
+
+Drop a still JPG, PNG or WebP in **Mac Shared → Wallpapers** and reopen the picker. Use a theme subfolder such as `shared/Wallpapers/retro-82/` to restrict an image to one theme. Files stay in place. If a selected file is missing when a theme loads, the first available image is used. The generated logo is a fallback for a theme with no images.
+
+The Dockerfile verifies the SHA-256 of the architecture-independent [Omarchy stills](https://github.com/omacom/omarchy-themes-backgrounds) package and extracts the images and license. The pinned release contains 101 images across 24 themes.
 
 ## Desktop tools
 

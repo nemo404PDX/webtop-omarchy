@@ -34,12 +34,20 @@ FROM base AS omarchy-source
 RUN git init -q /src && git -C /src fetch --depth=1 https://github.com/omacom/omarchy.git 9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c && \
     git -C /src checkout -q FETCH_HEAD -- shell bin default config themes icons LICENSE version logo.svg && rm -rf /src/.git
 
+# Only extract architecture-independent images and their license.
+FROM base AS stills
+RUN curl -fsSL --retry 3 https://pkgs.omarchy.org/stable/x86_64/omarchy-themes-backgrounds-2026.12.01-1-any.pkg.tar.zst -o /tmp/stills && \
+    echo "3e13538737a8f27b29a99a5c2c9144b24dced74118f5954d99c256115844ef21  /tmp/stills" | sha256sum -c - && \
+    bsdtar -xf /tmp/stills -C / usr/share/omarchy/themes usr/share/licenses/omarchy-themes-backgrounds
+
 FROM hyprland AS omarchy
 RUN pacman -S --needed --noconfirm inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-imageformats imagemagick libqalculate ripgrep fd && pacman -Scc --noconfirm
 COPY --from=omarchy-source /src/ /opt/omarchy/
 RUN pacman -S --needed --noconfirm socat && pacman -Scc --noconfirm
 RUN pacman -S --needed --noconfirm neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip && pacman -Scc --noconfirm
 RUN pacman -S --needed --noconfirm slurp wtype libnotify && pacman -Scc --noconfirm
+COPY --from=stills /usr/share/omarchy/themes/ /usr/share/omarchy/themes/
+COPY --from=stills /usr/share/licenses/omarchy-themes-backgrounds/ /usr/share/licenses/omarchy-themes-backgrounds/
 ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy
 COPY overrides/ /opt/webtop/overrides/
 RUN bash /opt/webtop/overrides/install.sh

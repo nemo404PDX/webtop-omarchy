@@ -22,3 +22,5 @@ install -m755 bin/omarchy-launch-terminal /opt/omarchy/bin/omarchy-launch-termin
 sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html
 bash /opt/webtop/overrides/terminal.sh
 install -m755 bin/omarchy-capture-screenshot /opt/omarchy/bin/omarchy-capture-screenshot
+# Quickshell invokes the background row provider by absolute path.
+install -m755 bin/omarchy-theme-bg-* /opt/omarchy/bin/

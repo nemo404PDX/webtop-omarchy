@@ -25,12 +25,17 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
         test "$(hyprctl eval "assert(o.workspaces.focus(2, nil))")" = ok
         test "$(omarchy-shell shell ping)" = ok
         test "$(omarchy-shell notifications ping)" = ok
-        hyprctl binds -j | jq -e "[.[] | select(.modmask == 0) | .key] | contains([\"F6\",\"F7\",\"F8\",\"F9\"])" >/dev/null
+        hyprctl binds -j | jq -e "[.[] | select(.modmask == 0) | .key] | contains([\"F5\",\"F6\",\"F7\",\"F8\",\"F9\"])" >/dev/null
         hyprctl layers | grep "namespace: omarchy-bar,"
         test -s "$HOME/.local/state/omarchy/current/theme/shell.toml"
         for app in nvim tmux btop yazi thunar starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
           command -v "$app" >/dev/null
         done
+        test -s "$HOME/.local/state/omarchy/current/background"
+        for theme in /opt/omarchy/themes/*; do
+          test -d "/usr/share/omarchy/themes/${theme##*/}/backgrounds"
+        done
+        omarchy-theme-bg-switcher --print-rows | grep -F "$(readlink "$HOME/.local/state/omarchy/current/background")" >/dev/null
         btop --version >/dev/null
         jq -e ".dock.visibility == \"hidden\"" /opt/omarchy/config/omarchy/shell.json >/dev/null
         test -s "$HOME/.config/starship.toml"

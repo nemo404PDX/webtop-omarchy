@@ -19,13 +19,15 @@ ln -s "$stage" next-theme
 trap 'unlink next-theme; rm -rf -- "$stage"' EXIT
 omarchy-theme-set-templates
 test -s "$stage/foot.ini" && test -s "$stage/hyprland.lua" && test -s "$stage/shell.toml" || exit 1
-bg=$(omarchy-theme-color --file "$stage/colors.toml" background)
-fg=$(omarchy-theme-color --file "$stage/colors.toml" accent)
-mkdir -p "$base/wallpapers"
-wall="$base/wallpapers/$name.png"
-if [[ ! -s $wall ]]; then
-  sed "s/#000\"/$fg\"/g" "$OMARCHY_PATH/logo.svg" | magick -background none svg:- -resize 540x -gravity center -background "$bg" -extent 2560x1440 -alpha remove "$stage/wall.png"
-  mv "$stage/wall.png" "$wall"
+if ! wall=$(webtop-wallpaper resolve "$name"); then
+  bg=$(omarchy-theme-color --file "$stage/colors.toml" background)
+  fg=$(omarchy-theme-color --file "$stage/colors.toml" accent)
+  mkdir -p "$base/wallpapers"
+  wall="$base/wallpapers/$name.png"
+  if [[ ! -s $wall ]]; then
+    sed "s/#000\"/$fg\"/g" "$OMARCHY_PATH/logo.svg" | magick -background none svg:- -resize 540x -gravity center -background "$bg" -extent 2560x1440 -alpha remove "$stage/wall.png"
+    mv "$stage/wall.png" "$wall"
+  fi
 fi
 unlink next-theme
 trap - EXIT
