@@ -35,6 +35,7 @@ services:
       - "127.0.0.1:${WEBTOP_PORT:-3001}:443"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./branding:/branding:ro
       - ./.tls/server:/certs:ro
 
 volumes:
