@@ -28,3 +28,15 @@ hl.config({ debug = { damage_tracking = 1 } })
 for i = 1, 9 do
     hl.bind("CTRL + " .. i, hl.dsp.focus({ workspace = i }))
 end
+
+-- Keep navigation available when the browser consumes Option shortcuts.
+for i = 1, 9 do
+    hl.bind("CTRL + SHIFT + " .. i, hl.dsp.window.move({ workspace = i }))
+end
+hl.bind("F6", hl.dsp.exec_cmd("omarchy-menu-clipboard"))
+hl.bind("F7", hl.dsp.exec_cmd("omarchy-shell notifications showHistory"))
+hl.bind("SHIFT + F7", hl.dsp.exec_cmd("omarchy-shell notifications dismissAll"))
+hl.bind("F8", hl.dsp.exec_cmd("omarchy-capture-screenshot region"))
+hl.bind("F9", hl.dsp.exec_cmd("omarchy-capture-screenshot fullscreen"))
+hl.bind("SHIFT + F8", hl.dsp.exec_cmd("omarchy-capture-screenshot region copy"))
+hl.bind("SHIFT + F9", hl.dsp.exec_cmd("omarchy-capture-screenshot fullscreen copy"))

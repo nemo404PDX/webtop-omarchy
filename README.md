@@ -31,6 +31,22 @@ Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prom
 | `z name` | Jump to a previously visited directory using zoxide |
 | `g` | Run Git |
 
+## Desktop controls
+
+Open **Ctrl + Space → Desktop** for clipboard history, screenshots and alerts. Type Desktop in the menu if the list is clipped. Silence alerts and Resume alerts toggle Do Not Disturb inside Webtop.
+
+| Shortcut | Action |
+| --- | --- |
+| F6 | Search clipboard history |
+| F7 / Shift + F7 | Replay recent alerts / dismiss visible alerts |
+| F8 / F9 | Save a region / full Webtop screen as a PNG |
+| Shift + F8 / Shift + F9 | Copy a region / full screen to the Webtop clipboard |
+| Ctrl + Shift + 1–9 | Move the focused window to another workspace |
+
+For regions, drag to select or press Escape to cancel. Open **Desktop → Saved screenshots** for ~/Pictures/Screenshots in the persistent home volume. The capture uses Grim and Slurp inside Hyprland. It excludes the Mac desktop and browser frame.
+
+Omarchy stores up to 500 clipboard entries in the home volume, including images and any text synced into Webtop. Avoid copying secrets. In F6, select with the arrows, press Enter to paste or Shift + Enter to copy, Delete to remove one entry, or Shift + Delete to request a history wipe. Paste uses Shift + Insert and depends on the destination app. Mac clipboard sync depends on browser permissions and format support.
+
 ## Run
 
 On macOS with Docker Desktop running, run this from the repository root.

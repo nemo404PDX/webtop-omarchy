@@ -7,6 +7,15 @@
   "tmux":{"icon":"","label":"Tmux","action":"foot tmux new-session -A -s Work"},
   "monitor":{"icon":"󰍛","label":"System monitor","action":"foot btop"},
   "browser":{"icon":"","label":"Chromium","action":"bash /opt/webtop/launch.sh"},
+  "desktop":{"icon":"󰍹","label":"Desktop"},
+  "desktop.clipboard":{"icon":"󰅇","label":"Clipboard history","action":"omarchy-shell shell summon omarchy.clipboard"},
+  "desktop.region":{"icon":"󰩭","label":"Capture region","action":"omarchy-capture-screenshot region"},
+  "desktop.screen":{"icon":"󰄀","label":"Capture screen","action":"omarchy-capture-screenshot fullscreen"},
+  "desktop.folder":{"icon":"󰉋","label":"Saved screenshots","action":"mkdir -p ~/Pictures/Screenshots && thunar ~/Pictures/Screenshots"},
+  "desktop.history":{"icon":"󰂚","label":"Recent alerts","action":"omarchy-shell notifications showHistory"},
+  "desktop.silence":{"icon":"󰂛","label":"Silence alerts","when":"[[ $(omarchy-shell notifications isDnd) != on ]]","action":"omarchy-shell notifications setDnd on"},
+  "desktop.resume":{"icon":"󰂚","label":"Resume alerts","when":"[[ $(omarchy-shell notifications isDnd) == on ]]","action":"omarchy-shell notifications setDnd off"},
+  "desktop.dismiss":{"icon":"󰎟","label":"Dismiss alerts","action":"omarchy-shell notifications dismissAll"},
   "theme":{"icon":"󰸌","label":"Themes","action":"webtop-themes"},
   "keys":{"icon":"","label":"Keyboard shortcuts","action":"webtop-keys"}
 }

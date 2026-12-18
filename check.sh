@@ -24,9 +24,11 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
         # Construct a dispatcher without changing the active workspace.
         test "$(hyprctl eval "assert(o.workspaces.focus(2, nil))")" = ok
         test "$(omarchy-shell shell ping)" = ok
+        test "$(omarchy-shell notifications ping)" = ok
+        hyprctl binds -j | jq -e "[.[] | select(.modmask == 0) | .key] | contains([\"F6\",\"F7\",\"F8\",\"F9\"])" >/dev/null
         hyprctl layers | grep "namespace: omarchy-bar,"
         test -s "$HOME/.local/state/omarchy/current/theme/shell.toml"
-        for app in nvim tmux btop yazi thunar starship zoxide eza bat fzf; do
+        for app in nvim tmux btop yazi thunar starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
           command -v "$app" >/dev/null
         done
         btop --version >/dev/null

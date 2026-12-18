@@ -39,6 +39,7 @@ RUN pacman -S --needed --noconfirm inotify-tools ttf-jetbrains-mono-nerd qt6-mul
 COPY --from=omarchy-source /src/ /opt/omarchy/
 RUN pacman -S --needed --noconfirm socat && pacman -Scc --noconfirm
 RUN pacman -S --needed --noconfirm neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip && pacman -Scc --noconfirm
+RUN pacman -S --needed --noconfirm slurp wtype libnotify && pacman -Scc --noconfirm
 ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy
 COPY overrides/ /opt/webtop/overrides/
 RUN bash /opt/webtop/overrides/install.sh

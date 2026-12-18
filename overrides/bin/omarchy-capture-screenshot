@@ -1,0 +1,31 @@
+#!/bin/bash
+# omarchy:summary=Capture a Webtop region or screen
+# omarchy:aliases=omarchy screenshot
+set -eu
+umask 077
+geometry=()
+case ${1:-region} in
+  region|smart) selection=$(slurp) || exit 0; geometry=(-g "$selection") ;;
+  fullscreen) sleep 0.25 ;; # Let the launcher close.
+  *) echo 'Usage: omarchy-capture-screenshot [region|fullscreen] [save|copy]' >&2; exit 2 ;;
+esac
+case ${2:-save} in
+  save|copy) ;;
+  *) exit 2 ;;
+esac
+dir=${OMARCHY_SCREENSHOT_DIR:-$HOME/Pictures/Screenshots}
+notify() { notify-send -a Screenshot "$1" "${2:-}" || true; }
+file=
+trap '[[ -z $file ]] || rm -f -- "$file"' EXIT
+trap 'notify "Screenshot failed" "Check the capture area and destination."' ERR
+mkdir -p "$dir"
+file=$(mktemp --suffix=.png "$dir/$(date +%F_%H-%M-%S)-XXXXXX")
+grim "${geometry[@]}" "$file"
+if [[ ${2:-save} == copy ]]; then
+  wl-copy --type image/png < "$file"
+  notify "Screenshot copied"
+else
+  saved=$file
+  file=
+  notify "Screenshot saved" "$saved"
+fi
