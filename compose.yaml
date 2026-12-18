@@ -9,10 +9,12 @@ services:
       PGID: "1000"
       TZ: ${TZ:-America/Los_Angeles}
       TITLE: Webtop Omarchy
+      SELKIES_UI_ICON: /opt/branding/omarchy_icon.png
       WEBTOP_SCALE: ${WEBTOP_SCALE:-1}
       SELKIES_USE_CSS_SCALING: "true|locked"
     volumes:
       - home:/config
+      - ./branding/omarchy_icon.png:/opt/branding/omarchy_icon.png:ro
     shm_size: 1gb
 
   caddy:
