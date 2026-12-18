@@ -27,5 +27,5 @@ COPY wayland/shell.qml wayland/sway.conf wayland/hyprland.lua /opt/webtop/
 COPY wayland/session.sh /defaults/startwm_wayland.sh
 
 FROM sway AS hyprland
-ENV WEBTOP_SESSION=hyprland
+ENV WEBTOP_SESSION=hyprland SELKIES_ENABLE_CURSORS="false|locked"
 COPY .renderer/ /opt/sw/

@@ -47,7 +47,7 @@ To test a separate profile, use `COMPOSE_PROJECT_NAME=wo-trial WEBTOP_PORT=3443 
 
 The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailable on this Docker Desktop VM. The build uses Hyprland 0.56.1 and Aquamarine 0.14.0 with [third-party shared-memory and surfaceless EGL patches](https://github.com/BlackFireAlex/omarchy-android/tree/0f4cee8336559f2bd54d805ccd44b68ff4d8658e/patches). Only those two patches are applied. Source revisions and patch hashes live in `wayland/compile.sh`. The package repositories still roll forward, so rebuild and test when updating dependencies.
 
-The runtime uses /opt/sw for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use WEBTOP_SCALE=1 unless you need larger Hyprland controls.
+The runtime uses /opt/sw for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use WEBTOP_SCALE=1 unless you need larger Hyprland controls.
 
 The generated .renderer directory is local to this CPU architecture and excluded from Git. To rebuild it explicitly after changing the compiler stage or base packages, run the following from the repository root.
 

@@ -1,5 +1,9 @@
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = tonumber(os.getenv("WEBTOP_SCALE")) or 1 })
 hl.config({
+    -- Keep frames flowing after the final keystroke on the nested SHM backend.
+    debug = { vfr = false },
+    -- Composite the cursor into the stream instead of exporting an empty cursor buffer.
+    cursor = { no_hardware_cursors = 1 },
     general = {
         border_size = 2, gaps_in = 4, gaps_out = 8,
         col = { active_border = "rgb(7aa2f7)", inactive_border = "rgb(303649)" }

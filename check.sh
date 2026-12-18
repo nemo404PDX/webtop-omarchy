@@ -15,6 +15,8 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
       export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance")
       hyprctl monitors -j | jq -e ".[] | select(.name | startswith(\"WAYLAND-\")) | [.name,.width,.height]"
       hyprctl configerrors -j | jq -e "all(.[]; length == 0)" >/dev/null
+      hyprctl getoption debug:vfr -j | jq -e ".int == 0 or .bool == false" >/dev/null
+      hyprctl getoption cursor:no_hardware_cursors -j | jq -e ".int == 1" >/dev/null
       hyprctl clients -j | jq -e ".[] | select(.mapped and (.class | test(\"chromium\"; \"i\"))) | .title"
       pgrep -x qs >/dev/null
       ;;
