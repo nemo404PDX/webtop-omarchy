@@ -6,7 +6,7 @@
  F4                Theme picker
  Alt + Enter       Foot terminal
  Alt + B           Chromium
- Alt + 1–9         Select workspace
+ Ctrl + 1–9        Select workspace (also Alt + 1–9)
  Alt + Shift + 1–9 Move window
  Alt + arrows      Focus window
  Alt + V           Toggle floating

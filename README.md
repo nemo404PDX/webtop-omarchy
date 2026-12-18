@@ -84,7 +84,7 @@ Click inside the stream first. Alt is Option on a Mac. Some shortcuts may be int
 | --- | --- |
 | Alt + Enter | Open Foot (xterm on i3) |
 | Alt + B | Open the Chromium start page |
-| Alt + 1–9 | Switch workspace |
+| Control + 1–9 or Alt + 1–9 | Switch workspace in Omarchy |
 | Alt + Shift + 1–9 | Move window to workspace |
 | Alt + arrows | Focus a neighboring window |
 | Alt + F | Toggle fullscreen |
