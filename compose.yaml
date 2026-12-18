@@ -1,0 +1,17 @@
+services:
+  desktop:
+    build: .
+    hostname: webtop-omarchy
+    environment:
+      PUID: "1000"
+      PGID: "1000"
+      TZ: ${TZ:-America/Los_Angeles}
+      TITLE: Webtop Omarchy
+    ports:
+      - "127.0.0.1:${WEBTOP_PORT:-3001}:3001"
+    volumes:
+      - home:/config
+    shm_size: 1gb
+
+volumes:
+  home:
