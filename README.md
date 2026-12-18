@@ -4,13 +4,27 @@ A local, Omarchy-inspired Arch Linux desktop for Apple Silicon. This first versi
 
 ## Run
 
-With Docker Desktop running, use this directory as your working directory.
+On macOS with Docker Desktop running, run this from the repository root.
 
 ```sh
-docker compose up -d --build
+sh setup.sh
 ```
 
-Open [the desktop](https://127.0.0.1:3001/) and expect a self-signed certificate warning. Chromium starts inside the session. Run `sh check.sh` once startup finishes to check HTTPS and list Chromium windows.
+Approve the HTTPS trust prompt after checking the printed certificate name. The script creates a local certificate on first run, adds its root to your login Keychain for SSL, starts Compose and checks both URLs. Re-running it reuses the certificate. No Homebrew packages are required.
+
+Open [localhost](https://localhost:3001/) or [127.0.0.1](https://127.0.0.1:3001/). Restart your browser if it has cached a warning. Firefox should have automatic trust of third-party OS roots enabled in Privacy & Security. Run `sh check.sh` after startup to check both URLs against the project root and list Chromium windows.
+
+Caddy publishes only the loopback port and proxies HTTP and WebSockets to desktop:3000 on the shared Compose network. The desktop has no published ports. Only Caddy mounts the server key, read-only. The one-use signing key is discarded after issuance. Keep .tls private and generate fresh files per machine.
+
+The certificate lasts 365 days. For renewal, remove the old root trust, move the old files aside, then run setup again.
+
+```sh
+security remove-trusted-cert .tls/root.pem
+mv .tls ".tls-$(date +%s)"
+sh setup.sh
+```
+
+Remove any obsolete Webtop Omarchy Local certificate from the login Keychain using Keychain Access. On other platforms, use `sh setup-tls.sh` with OpenSSL 3, trust .tls/root.pem using your OS certificate settings and run `docker compose up -d --build`.
 
 Keep the port on loopback. Anyone with access can control the desktop without a password. The upstream Chromium launcher disables sandboxing and uses basic password storage. Avoid sensitive logins and untrusted sites.
 

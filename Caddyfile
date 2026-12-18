@@ -1,0 +1,13 @@
+{
+    auto_https off
+    default_sni localhost
+    admin off
+    servers {
+        protocols h1 h2
+    }
+}
+
+https://localhost, https://127.0.0.1 {
+    tls /certs/cert.pem /certs/key.pem
+    reverse_proxy desktop:3000
+}
