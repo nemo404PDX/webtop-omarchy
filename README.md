@@ -47,6 +47,16 @@ For regions, drag to select or press Escape to cancel. Open **Desktop → Saved 
 
 Omarchy stores up to 500 clipboard entries in the home volume, including images and any text synced into Webtop. Avoid copying secrets. In F6, select with the arrows, press Enter to paste or Shift + Enter to copy, Delete to remove one entry, or Shift + Delete to request a history wipe. Paste uses Shift + Insert and depends on the destination app. Mac clipboard sync depends on browser permissions and format support.
 
+## Mac file sharing and clipboard
+
+Open the repo’s **shared** folder in Finder with `open ./shared`. In Omarchy press **F10** (Fn + F10 on some Macs) or select **Mac Shared** in the menu or Thunar sidebar. The same directory is mounted at `/shared` and linked as `~/Shared` if that name is available. The Selkies toolbar’s **Files** section uploads and downloads from this directory as well.
+
+Changes and deletions affect both sides immediately. The directory lives on the Mac outside the Docker volume and is excluded from Git and the build context. Only place files here that you want desktop applications and anyone with access to the stream to read and modify. To use another directory, set `WEBTOP_SHARE` to a dedicated folder in .env and recreate the session after saving your work. Separate Compose profiles should set their own share if isolation matters.
+
+Under **Show toolbar → Clipboard**, Send to session, Receive from session, Seamless and Image Support default to on. The browser can remember different settings. For automatic sync, allow clipboard access for the Webtop origin if prompted. Use Command+C/V on the Mac, Ctrl+C/V in Linux apps, or Ctrl+Shift+C/V in Foot. If the browser blocks automatic sync, paste into or copy from the toolbar’s Clipboard box. For manual transfers only, turn off Seamless. Text and images that reach Webtop can persist in F6 history.
+
+To change defaults in .env, use `WEBTOP_CLIPBOARD=true` (both), `in` (browser to desktop), `out` (desktop to browser) or `false`. Set `WEBTOP_SEAMLESS=false` for manual transfers or `WEBTOP_CLIPBOARD_IMAGES=false` to disable binary sync. Recreate the session to apply Compose changes.
+
 ## Run
 
 On macOS with Docker Desktop running, run this from the repository root.
@@ -124,6 +134,6 @@ Click inside the stream first. Alt is Option on a Mac. Some shortcuts may be int
 
 ## Local state
 
-The Compose volume `home` stores /config, including Chromium's profile. No Mac home directory or Docker socket is mounted. Run `docker compose down` to stop and remove the container while preserving the volume. Start it again with the command above.
+The Compose volume `home` stores /config, including Chromium's profile. The shared folder is a separate read-write mount. The rest of the Mac home directory and Docker socket are not mounted as working directories. Run `docker compose down` to stop and remove the container while preserving the volume. Start it again with the command above.
 
 Set WEBTOP_PORT or TZ in a local .env file to override port 3001 or America/Los_Angeles. Rerun the selected session command after changing desktop files. The Dockerfile pins the upstream image by digest, so update that digest deliberately to pick up browser and system patches.

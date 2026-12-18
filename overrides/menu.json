@@ -2,6 +2,7 @@
   "apps":{"icon":"󰀻","label":"Applications","provider":"apps","action":"omarchy-shell omarchy.dock apps"},
   "terminal":{"icon":"","label":"Terminal","action":"foot"},
   "files":{"icon":"󰉋","label":"Files","action":"thunar"},
+  "shared":{"icon":"󰉋","label":"Mac Shared","action":"thunar /shared"},
   "editor":{"icon":"","label":"Neovim","action":"foot nvim"},
   "yazi":{"icon":"󰇥","label":"Yazi","action":"foot env EDITOR=nvim yazi"},
   "tmux":{"icon":"","label":"Tmux","action":"foot tmux new-session -A -s Work"},

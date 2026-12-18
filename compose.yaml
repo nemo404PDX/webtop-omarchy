@@ -12,8 +12,18 @@ services:
       SELKIES_UI_ICON: /opt/branding/omarchy_icon.png
       WEBTOP_SCALE: ${WEBTOP_SCALE:-1}
       SELKIES_USE_CSS_SCALING: "true|locked"
+      SELKIES_ENABLE_CLIPBOARD: "${WEBTOP_CLIPBOARD:-true}"
+      SELKIES_CLIPBOARD_SEAMLESS: "${WEBTOP_SEAMLESS:-true}"
+      SELKIES_ENABLE_BINARY_CLIPBOARD: "${WEBTOP_CLIPBOARD_IMAGES:-true}"
+      SELKIES_UI_SIDEBAR_SHOW_CLIPBOARD: "true"
+      SELKIES_UI_SIDEBAR_SHOW_FILES: "true"
+      SELKIES_FILE_TRANSFERS: "upload,download"
+      SELKIES_FILE_MANAGER_PATH: /shared
     volumes:
       - home:/config
+      - type: bind
+        source: ${WEBTOP_SHARE:-./shared}
+        target: /shared
       - ./branding/omarchy_icon.png:/opt/branding/omarchy_icon.png:ro
     shm_size: 1gb
 

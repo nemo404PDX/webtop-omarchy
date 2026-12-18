@@ -4,3 +4,4 @@ config/
 .tls/
 .tls-*/
 .renderer/
+/shared/

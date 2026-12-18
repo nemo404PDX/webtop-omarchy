@@ -7,3 +7,15 @@ fi
 name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
 omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
 webtop-init-tools
+
+# Leave existing home files and personal bookmarks intact.
+if mountpoint -q /shared; then
+  if [[ ! -e ~/Shared && ! -L ~/Shared ]]; then
+    ln -s /shared ~/Shared
+  fi
+  bookmarks=$HOME/.config/gtk-3.0/bookmarks
+  mkdir -p "$(dirname "$bookmarks")"
+  if ! grep -qsE '^file:///shared/?( |$)' "$bookmarks"; then
+    printf 'file:///shared Mac Shared\n' >> "$bookmarks"
+  fi
+fi

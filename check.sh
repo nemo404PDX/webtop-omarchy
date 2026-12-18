@@ -34,6 +34,11 @@ docker compose exec -T -u abc desktop bash -euo pipefail -c '
         btop --version >/dev/null
         jq -e ".dock.visibility == \"hidden\"" /opt/omarchy/config/omarchy/shell.json >/dev/null
         test -s "$HOME/.config/starship.toml"
+        mountpoint -q /shared
+        test -r /shared
+        test -w /shared
+        test "$SELKIES_FILE_MANAGER_PATH" = /shared
+        grep -q "^file:///shared" "$HOME/.config/gtk-3.0/bookmarks"
         omarchy-theme-current
       else
         hyprctl clients -j | jq -e ".[] | select(.mapped and (.class | test(\"chromium\"; \"i\"))) | .title"

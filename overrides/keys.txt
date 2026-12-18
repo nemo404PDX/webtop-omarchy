@@ -8,6 +8,7 @@
  F7 / Shift + F7   Replay / dismiss notifications
  F8 / F9           Save region / screen to ~/Pictures/Screenshots
  Shift + F8 / F9   Copy region / screen instead
+ F10               Open Mac Shared
  Alt + Enter       Foot terminal
  Alt + B           Chromium
  Ctrl + 1–9        Select workspace (also Alt + 1–9)
