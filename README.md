@@ -30,6 +30,8 @@ If a browser remembers an earlier certificate warning, restart it. In Firefox, c
 
 The Omarchy session uses `omarchy` as both its Linux username and container hostname. Run `whoami` and `hostname` in Foot to check them. The compact prompt hides both by default. The home directory remains `/config` with UID and GID 1000. The Mac connects through the same loopback address.
 
+Choose **Ctrl + Space → Desktop → About Omarchy** or search for **About Omarchy** in the F3 app grid. Press any key in the window to close it.
+
 Run `fastfetch` for a system summary showing the pinned Omarchy desktop release and the underlying Arch Linux ARM system. Use `omarchy-version` for just the release number.
 
 A fresh profile opens in **Tokyo Night** with the dock hidden. Click inside the stream, then press **Option + Enter** to open Foot and **Ctrl + Space** to bring up the menu over it. You can also click the Omarchy icon at the top left.

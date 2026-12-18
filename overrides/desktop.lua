@@ -45,3 +45,6 @@ hl.bind("SHIFT + F9", hl.dsp.exec_cmd("omarchy-capture-screenshot fullscreen cop
 hl.bind("F10", hl.dsp.exec_cmd("thunar /shared"))
 hl.bind("F5", hl.dsp.exec_cmd("webtop-wallpaper open"))
 hl.bind("SHIFT + F4", hl.dsp.exec_cmd("webtop-wallpaper open"))
+
+-- Open About above the current workspace without retiling its windows.
+hl.window_rule({ match = { class = "org.omarchy.about" }, float = true, center = true, size = { 660, 320 } })

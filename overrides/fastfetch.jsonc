@@ -3,7 +3,8 @@
   "modules": [
     "title", "separator",
     { "type": "command", "key": "Desktop", "text": "echo Omarchy $(/opt/omarchy/bin/omarchy-version)" },
-    "os", "kernel", "uptime", "packages", "shell", "wm", "terminal",
+    "os", "kernel", "uptime", "packages", "shell", "wm",
+    { "type": "command", "key": "Theme", "text": "/opt/omarchy/bin/omarchy-theme-current" },
     "cpu", "memory", "break", "colors"
   ]
 }

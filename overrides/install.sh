@@ -18,7 +18,7 @@ cat desktop.lua >> /opt/webtop/hyprland.lua
 # The software scene graph has no shader mask support. Draw the actual preview.
 sed -i 's/layer.enabled: maskShape.layer.enabled/layer.enabled: false/' /opt/omarchy/shell/plugins/image-picker/ImagePicker.qml
 install -m755 bin/omarchy-theme-set /opt/omarchy/bin/omarchy-theme-set
-install -m644 webtop-themes.desktop webtop-keys.desktop /usr/share/applications/
+install -m644 webtop-themes.desktop webtop-keys.desktop org.omarchy.about.desktop /usr/share/applications/
 install -m755 bin/omarchy-launch-terminal /opt/omarchy/bin/omarchy-launch-terminal
 # Align the browser's local welcome page with the new launch bindings.
 sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html

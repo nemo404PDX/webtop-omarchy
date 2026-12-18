@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=About Omarchy
+Icon=help-about
+Exec=omarchy-launch-about
+Categories=System;
+Keywords=Fastfetch;Version;System Information;

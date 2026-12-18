@@ -9,6 +9,7 @@
   "monitor":{"icon":"󰍛","label":"System monitor","action":"foot btop"},
   "browser":{"icon":"","label":"Chromium","action":"bash /opt/webtop/launch.sh"},
   "desktop":{"icon":"󰍹","label":"Desktop"},
+  "desktop.about":{"icon":"","label":"About Omarchy","aliases":["version","fastfetch"],"action":"omarchy-launch-about"},
   "desktop.clipboard":{"icon":"󰅇","label":"Clipboard history","action":"omarchy-shell shell summon omarchy.clipboard"},
   "desktop.region":{"icon":"󰩭","label":"Capture region","action":"omarchy-capture-screenshot region"},
   "desktop.screen":{"icon":"󰄀","label":"Capture screen","action":"omarchy-capture-screenshot fullscreen"},
