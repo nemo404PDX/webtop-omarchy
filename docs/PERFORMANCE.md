@@ -72,3 +72,15 @@ driver reports DMA-BUF **import but not export** for these buffer/image usages;
 the LinuxKit guest has no DRM device, udmabuf or DMA-BUF heap exporter. The
 shared-memory path does not pretend a memfd is a DMA-BUF. No production
 compositor or default build has been changed by this experiment.
+
+## Isolating the current CPU bottleneck
+
+Three subsequent tests used the same parity image, isolated `wo-filetest` instance, 1728×1046 Chrome stream, 30 Hz nested output, three Mesa workers and 40-lines/s tiled Foot workload. 100% CPU means one logical core. The tested server is Selkies 2.3.0. Each run used a fresh Chrome profile; idle sampling was ten seconds after switching to workspace 9, not a long-settled screen.
+
+| Trial | Idle container CPU | Idle Selkies CPU | Scrolling container CPU | Scrolling Hyprland CPU | Scrolling callbacks/s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 58.3% | 53.4% | 250.0% | 228.7% | 28.28 |
+| Explicit non-Turbo / paint-over defaults | 56.8% | 51.1% | 249.8% | 229.1% | 28.30 |
+| Baseline with Hyprland logs enabled | 53.6% | 49.1% | 250.7% | 229.7% | 28.39 |
+
+The explicit `SELKIES_VIDEO_STREAMING_MODE=false` and `SELKIES_USE_PAINT_OVER_QUALITY=true` environment test made no meaningful difference to this sample; the server's negotiated per-client setting was not independently verified. The active workload is dominated by Hyprland software rendering, not the encoder. In the short idle interval, Selkies was the main CPU user (49–53% of one core) and the browser reported about 60 presentation callbacks/s, which do **not** prove that every frame contains new pixels. The renderer binary contains the upstream `HYPRLAND_SHM_PROFILE` instrumentation; setting it and temporarily enabling Hyprland logging did not yield the per-readback timing lines in this trial. So process accounting does not yet isolate the cost of `glReadPixels` from software rasterization, and the independent shared-image proof is not a drop-in speedup claim. Longer settled-idle samples and actual per-frame timings are the next useful checks. No production defaults or running desktop were changed.
