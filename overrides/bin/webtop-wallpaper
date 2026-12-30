@@ -15,7 +15,7 @@ esac
 pref=$base/wallpapers/$name.choice
 stock=/usr/share/omarchy/themes/$name/backgrounds
 mapfile -d '' -t files < <(
-  for dir in "$stock" "$HOME/.config/omarchy/backgrounds/$name" /shared/Wallpapers "/shared/Wallpapers/$name"; do
+  for dir in "$HOME/.config/omarchy/themes/$name/backgrounds" "$stock" "$HOME/.config/omarchy/backgrounds/$name" /shared/Wallpapers "/shared/Wallpapers/$name"; do
     [[ -d $dir && ! -L $dir ]] || continue
     find "$dir" -maxdepth 1 -type f ! -name '.*' \
       \( -iname '*.jpeg' -o -iname '*.jpg' -o -iname '*.webp' -o -iname '*.png' \) \

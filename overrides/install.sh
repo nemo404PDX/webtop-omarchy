@@ -41,7 +41,10 @@ install -m755 bin/omarchy-launch-terminal /opt/omarchy/bin/omarchy-launch-termin
 # Align the browser's local welcome page with the new launch bindings.
 sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html
 bash /opt/webtop/overrides/terminal.sh
-install -m755 bin/omarchy-capture-screenshot /opt/omarchy/bin/omarchy-capture-screenshot
+# Use the native screenshot entry point (Omasnap), not the older grim fallback.
+# The Quake console is the real upstream layout; seed an ordinary terminal
+# instead of opening a third-party agent installer in the container.
+sed -i 's/omarchy-agent --pick/foot/' /opt/omarchy/default/hypr/qconsole.lua
 # Quickshell invokes the background row provider by absolute path.
 install -m755 bin/omarchy-theme-bg-* /opt/omarchy/bin/
 bash /opt/webtop/overrides/identity.sh

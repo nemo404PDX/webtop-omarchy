@@ -11,3 +11,21 @@ theme=.config/btop/themes/current.theme
 if [[ ! -e $theme && ! -L $theme ]]; then
   ln -s "$HOME/.local/state/omarchy/current/theme/btop.theme" "$theme"
 fi
+
+
+# Seed native packaged LazyVim and its baked plugin cache only for a user who
+# has no Neovim configuration. A pre-existing config remains authoritative.
+if [[ ! -e .config/nvim && ! -L .config/nvim ]]; then
+  cp -a /etc/skel/.config/nvim .config/nvim
+  mkdir -p .local/share
+  if [[ ! -e .local/share/nvim && ! -L .local/share/nvim ]]; then
+    cp -a /etc/skel/.local/share/nvim .local/share/nvim
+  fi
+fi
+mkdir -p .config/lazygit
+if [[ ! -e .config/lazygit/config.yml && ! -L .config/lazygit/config.yml ]]; then
+  cp "$OMARCHY_PATH/config/lazygit/config.yml" .config/lazygit/
+fi
+if [[ ! -e .config/xdg-terminals.list && ! -L .config/xdg-terminals.list ]]; then
+  printf '%s\n' foot.desktop >.config/xdg-terminals.list
+fi

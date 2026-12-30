@@ -63,7 +63,7 @@ The Dockerfile verifies the SHA-256 of the architecture-independent [Omarchy sti
 
 The native dock uses Omarchy’s First app setting: visible on empty workspaces, retracting when a window opens, and revealing when the pointer reaches the edge. Files, Browser, Terminal, Calculator and Write are pinned. Right-click its Apps button to change visibility, position or backdrop; pin or unpin apps from their dock menus. Use Ctrl + Space → Desktop → Close focused window if the browser consumes the shortcut. Use Ctrl + Space to launch Files (Folio), Neovim, Yazi, Tmux or System monitor (btop). F3 opens the native app grid; legacy Xfce/Webtop duplicate launchers are hidden only there. Yazi, Themes and Keyboard Shortcuts remain available through the Omarchy menu. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
 
-Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prompt and selected aliases. Personal `~/.bashrc` settings load afterwards. First launch seeds missing Starship, tmux and btop files in `~/.config` without replacing existing ones. The btop palette follows the active theme when opened. It runs without elevated capabilities, so some counters may be unavailable. Neovim uses the standard Arch package without a plugin bootstrap.
+Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prompt and selected aliases. Personal `~/.bashrc` settings load afterwards. First launch seeds missing Starship, tmux and btop files in `~/.config` without replacing existing ones. The btop palette follows the active theme when opened. It runs without elevated capabilities, so some counters may be unavailable. Neovim uses Omarchy’s pinned LazyVim configuration and packaged plugin cache; existing user configurations are not overwritten. Lazygit uses the native Omarchy configuration. Run `lg` from a Git repository.
 
 | Command | Action |
 | --- | --- |
@@ -77,17 +77,19 @@ Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prom
 
 ## Desktop controls
 
-Open **Ctrl + Space → Desktop** for clipboard history, screenshots and alerts. Type Desktop in the menu if the list is clipped. Silence alerts and Resume alerts toggle Do Not Disturb inside Webtop.
+Open **Ctrl + Space → Desktop** for clipboard history and alerts; use **Capture** for native screenshots, OCR, color picking and recordings. Type Desktop in the menu if the list is clipped. Silence alerts and Resume alerts toggle Do Not Disturb inside Webtop.
 
 | Shortcut | Action |
 | --- | --- |
 | F6 | Search clipboard history |
 | F7 / Shift + F7 | Replay recent alerts / dismiss visible alerts |
-| F8 / F9 | Save a region / full Webtop screen as a PNG |
+| F8 / F9 | Native region / full-screen screenshot |
 | Shift + F8 / Shift + F9 | Copy a region / full screen to the Webtop clipboard |
+| Ctrl + F8 / Ctrl + F9 | OCR text to clipboard / pick a color |
+| Shift + F10 | Start or stop full-screen recording |
 | Ctrl + Shift + 1–0 | Move the focused window to another workspace |
 
-For regions, drag to select or press Escape to cancel. Open **Desktop → Saved screenshots** for `~/Pictures/Screenshots` in the persistent home volume. The capture uses Grim and Slurp inside Hyprland. It excludes the Mac desktop and browser frame.
+For regions, drag to select or press Escape to cancel. **Omasnap** is the actual native screenshot and annotation application: edit from the saved screenshot notification, draw arrows or highlight, then save or copy. Open **Capture → Saved screenshots** for `~/Pictures/Screenshots`. OCR, color picking and QR decoding use the upstream tools; recordings use `wf-recorder` with CPU H.264 and save under `~/Videos`. Choose the desktop-audio recording entry to capture session sound. Microphone and webcam capture are not verified; the capture excludes the Mac desktop and browser frame.
 
 Omarchy stores up to 500 clipboard entries in the home volume, including images and any text synced into Webtop. Avoid copying secrets. In F6, select with the arrows, press Enter to paste or Shift + Enter to copy, Delete to remove one entry, or Shift + Delete to request a history wipe. Paste uses Shift + Insert and depends on the destination app. Mac clipboard sync depends on browser permissions and format support.
 
@@ -120,6 +122,7 @@ Click inside the stream first. Both Option keys send Linux Alt on a Mac. Use the
 | Alt + L / Alt + Shift + L | Cycle tiled, floating and scrolling workspace layouts |
 | Alt + M | Minimize into the dock; click its icon to restore |
 | Alt + S / Alt + Shift + S | Toggle scratchpad / move window into it |
+| Alt + Grave / Alt + Shift + Grave | Toggle Quake console / move window into it |
 | Alt + G | Toggle window grouping |
 | Alt + Shift + arrows | Swap tiled windows |
 | Alt + - / = | Resize window horizontally |
@@ -191,7 +194,7 @@ On Retina displays, keep CSS scaling enabled. The Apple Silicon Docker VM tested
 
 The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailable on this Docker Desktop VM. The build uses Hyprland 0.56.1 and Aquamarine 0.14.0 with [third-party shared-memory and surfaceless EGL patches](https://github.com/BlackFireAlex/omarchy-android/tree/0f4cee8336559f2bd54d805ccd44b68ff4d8658e/patches). Only those two patches are applied. Source revisions and patch hashes live in `wayland/compile.sh`. The Dockerfile pins the base image by digest. Arch packages roll forward, so builds at different times can install different versions. Review the digest and rebuild periodically for browser and system updates.
 
-The runtime uses `/opt/sw` for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use `WEBTOP_SCALE=1` unless you need larger Hyprland controls.
+Floating workspace titlebars are the genuine upstream Omarchy v0.2.2 plugin, compiled against the exact patched Hyprland 0.56 headers. Newer titlebar versions use an incompatible Hyprland API. The runtime uses `/opt/sw` for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use `WEBTOP_SCALE=1` unless you need larger Hyprland controls.
 
 The renderer is compiled with `-O2` by default with two concurrent compiler jobs. Docker copies the compiled binaries directly from the compiler stage into the runtime, so stale host-side binaries cannot be mixed with new runtime libraries. The compiler and runtime share one Arch ARM package database. To refresh package metadata and rebuild explicitly, run the following from the repository root.
 

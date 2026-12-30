@@ -8,17 +8,17 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 - Native Omarchy theme palettes, icon templates, still wallpapers, GTK and Qt theming. Theme selection changes the entire theme; wallpaper selection changes only the background.
 - Folio file manager, PNG thumbnails, floating Quick Look for images and PDFs, Omaview media viewer, Mac shared directory and clipboard. Standard XDG home folders and Folio Open/Save portal work; Chromium actually opened a PNG and saved an identical copy. PDF opens in Papers.
 - Plain editor (via Omarchy launcher), Omawrite (Markdown), Omacalc and Pinta run in the fresh trial; calculator verified 7 + 5 = 12, image and toolbar rendering verified in Pinta. Files, Browser, Terminal, Calculator and Write are pinned by default. Existing customized dock pins are preserved.
-- Native workspace layouts (tiling, floating, scrolling), window swap and resize, scratchpad, group toggle, dock minimize and restore, fullscreen, and searchable shortcut guide. Browser tests verified the layout cycle, scratchpad, grouping, and minimize/dock restore. Screenshots, notification history, Foot, Neovim (standard package), tmux, btop and Yazi are available.
+- Native workspace layouts (tiling, floating, scrolling), window swap and resize, scratchpad, group toggle, dock minimize and restore, fullscreen, and searchable shortcut guide. Browser tests verified the layout cycle, scratchpad, grouping, and minimize/dock restore. Native floating titlebars are compiled against the patched compositor. Quake console opens a Foot terminal on first use and resizes to the native half-height panel. Notification history, Foot, LazyVim, Lazygit, tmux, btop and Yazi are available.
 - Both Mac Option keys forward as Linux Alt in the browser. Browser-reserved and host-reserved shortcuts may still require a Webtop equivalent.
 
 ## Remaining desktop work
 
 | Area | Gap |
 | --- | --- |
-| Window workflow | Floating titlebars (matching Hyprland plugin), more group/workspace shortcuts, Quake console, and remaining native window rules. Basic layout modes and minimize/restore are working. |
+| Window workflow | Remaining specialized native window rules and newer titlebar features; basic upstream titlebars, layout modes, Quake console and minimize/restore are working. |
 | Browser streaming | Resize debounce and targeted layer-layout correction verified in Chrome on the exact failing viewport sequence; check macOS fullscreen/PWA behavior on the real device and measure sustained frame pacing/CPU. |
-| Capture | Omasnap annotation, color picker, OCR and screen recording. |
-| Themes and development | Aether, native Neovim configuration, Lazygit, terminal integration, optional motion wallpapers. |
+| Capture | QR decoding, region recording, microphone and webcam capture need end-to-end validation. Native screenshot, annotation, OCR, color picker and CPU full-screen recording (with and without desktop audio) verified. |
+| Themes and development | Aether 5.3.0 fails when WebKit attempts to launch bubblewrap under the current Docker namespace policy; not enabled by default. Optional motion wallpapers remain separate. Native LazyVim and Lazygit verified. |
 
 Hardware controls, distro installation/upgrades, access modes and authentication are separate from desktop parity.
 
@@ -36,6 +36,21 @@ COMPOSE_PROJECT_NAME=wo-fresh WEBTOP_PORT=3443 WEBTOP_SHARE=./shared/wo-fresh sh
 ```
 
 A fresh project creates a new home volume; the explicit share prevents tests from touching the normal host shared files. Check the empty workspace and dock, then open an app, switch themes, try the keyboard and preview a local PNG. Stop the trial with `docker compose -p wo-fresh down` (without `-v`).
+
+## Native capture and editing verification
+
+- Omasnap 1.27.0 saved an actual 1920×1080 screenshot, and in Chrome the region shortcut saved a synthetic terminal selection. The actual editor was opened, a red arrow drawn and a new PNG saved with Ctrl+S.
+- Ctrl+F8 recognized `WEBTOP CAPTURE 2468` from the streamed desktop; Ctrl+F9 copied the picked color `#1A1B26`. CPU screen recording produced a 1920×1080 three-second H.264 MP4; a second recording captured H.264 plus two-channel AAC desktop audio from a synthetic tone. The native recording commands support region and audio flags; no claim about actual host microphone/webcam.
+- Omarchy titlebars v0.2.2 was built against the exact 0.56.1 patched Hyprland headers; v0.7.4 failed to compile against the older API. Floating Foot windows showed native titlebars and controls; browser layout and grouping tests passed. The Quake console seeds Foot rather than an agent installer.
+- Native LazyVim configuration loaded Tokyo Night and opened a real Markdown file, alongside Lazygit showing the disposable repository’s initial commit. Existing configuration is preserved.
+
+Repeat the browser capture smoke test against the isolated trial (requires Chrome, Node.js 22+ and the trusted local TLS root; workspace 8 must be empty):
+
+```sh
+node benchmarks/browser-capture.mjs wo-fresh 3443
+```
+
+It creates a synthetic terminal fixture, checks actual browser keyboard/mouse actions, checks recognized text and picked color, and verifies that a new PNG was saved.
 
 ## Build status
 

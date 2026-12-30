@@ -21,6 +21,21 @@ ARG JOBS=2
 ARG RENDERER_OPT_LEVEL=2
 RUN bash /opt/compile.sh
 
+# Native titlebars v0.2.2 uses the Hyprland 0.56 API. Compile against
+# the exact patched headers, not newer Arch package headers.
+FROM compiler AS titlebars
+RUN ninja -C hy -j2 start-hyprland && cmake --install hy && \
+    mv /usr/include/hyprland /tmp/system-hyprland-headers && \
+    git init -q /tmp/titlebars && \
+    git -C /tmp/titlebars fetch -q --depth=1 https://github.com/omacom/omarchy-hyprland-titlebars.git 379ff910fcce9f0cc9b41f9a87c527997076a417 && \
+    git -C /tmp/titlebars checkout -q FETCH_HEAD && \
+    test "$(git -C /tmp/titlebars rev-parse HEAD)" = 379ff910fcce9f0cc9b41f9a87c527997076a417 && \
+    PKG_CONFIG_PATH=/opt/sw/share/pkgconfig:/opt/sw/lib/pkgconfig cmake -S /tmp/titlebars -B /tmp/titlebars-build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr && \
+    ninja -C /tmp/titlebars-build -j2 && \
+    DESTDIR=/titlebars cmake --install /tmp/titlebars-build && \
+    install -d /titlebars/usr/share/licenses/omarchy-hyprland-titlebars && \
+    cp /tmp/titlebars/LICENSE /tmp/titlebars/LICENSE.MIT /titlebars/usr/share/licenses/omarchy-hyprland-titlebars/
+
 FROM scratch AS binaries
 COPY --from=compiler /renderer/ /
 
@@ -54,9 +69,11 @@ RUN pacman -S --needed --noconfirm \
       inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats imagemagick libqalculate ripgrep fd \
       xdg-desktop-portal xdg-desktop-portal-gtk gnome-themes-extra ffmpegthumbnailer kcolorscheme kconfig kiconthemes \
       xdg-user-dirs qt6-webengine papers webp-pixbuf-loader \
+      layer-shell-qt hyprpicker tesseract tesseract-data-eng zbar wf-recorder lazygit \
       socat neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip slurp wtype libnotify inetutils fastfetch && \
     pacman -Scc --noconfirm
 COPY --from=omarchy-source /src/ /opt/omarchy/
+COPY --from=titlebars /titlebars/usr/ /usr/
 COPY --from=stills /usr/share/omarchy/themes/ /usr/share/omarchy/themes/
 COPY --from=stills /usr/share/licenses/omarchy-themes-backgrounds/ /usr/share/licenses/omarchy-themes-backgrounds/
 ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy SELKIES_WEB_ROOT=/usr/share/selkies/web

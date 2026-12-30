@@ -8,3 +8,5 @@ source /etc/webtop-aliases
 source "$OMARCHY_PATH/default/bash/init"
 bind -f "$OMARCHY_PATH/default/bash/inputrc"
 alias y=yazi
+
+alias lg=lazygit

@@ -169,3 +169,20 @@ do
         end
     end, { timeout = 400, type = "repeat" })
 end
+
+
+-- Native capture and annotation; browser equivalents avoid macOS Print Screen.
+require("default.hypr.apps.screenshot-selection")
+hl.curve("easeOutQuint", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+require("default.hypr.qconsole")
+o.bind("SUPER + code:49", "Toggle Quake console", hl.dsp.workspace.toggle_special("qconsole"))
+o.bind("ALT + code:49", "Toggle Quake console", hl.dsp.workspace.toggle_special("qconsole"))
+o.bind("SUPER + SHIFT + code:49", "Move window to Quake console", hl.dsp.window.move({ workspace = "special:qconsole", follow = false }))
+o.bind("ALT + SHIFT + code:49", "Move window to Quake console", hl.dsp.window.move({ workspace = "special:qconsole", follow = false }))
+o.bind("PRINT", "Screenshot and annotate", "omarchy-capture-screenshot")
+o.bind("SUPER + PRINT", "Color picker", "hyprpicker -a")
+o.bind("SUPER + CTRL + PRINT", "Copy text from screenshot", "omarchy-capture-text")
+o.bind("ALT + PRINT", "Start or stop screen recording", "omarchy-capture-screenrecording")
+o.bind("CTRL + F8", "Copy text from screenshot", "omarchy-capture-text")
+o.bind("CTRL + F9", "Pick a color", "hyprpicker -a")
+o.bind("SHIFT + F10", "Start or stop screen recording", "omarchy-capture-screenrecording --fullscreen")

@@ -69,9 +69,13 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         test -r /usr/lib/qt6/qml/QtQuick/Pdf/qmldir
         grep -Fqx "org.freedesktop.impl.portal.FileChooser=folio;gtk" /usr/share/xdg-desktop-portal/hyprland-portals.conf
         test -e /usr/lib/qt6/plugins/platformthemes/libqt6engine-plugin.so
-        for app in nvim tmux btop yazi folio omaview papers plain omawrite omacalc pinta starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
+        for app in nvim tmux btop yazi folio omaview papers plain omawrite omacalc pinta starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot omasnap hyprpicker tesseract wf-recorder lazygit zbarimg; do
           command -v "$app" >/dev/null
         done
+        hyprctl plugin list -j | jq -e "any(.[]; .name == \"hyprbars\")" >/dev/null
+        hyprctl binds -j | jq -e "any(.[]; .description == \"Toggle Quake console\")" >/dev/null
+        test -s /etc/skel/.config/nvim/init.lua
+        test -s /etc/skel/.local/share/nvim/lazy/lazy.nvim/lua/lazy/init.lua
         test -s "$HOME/.local/state/omarchy/current/background"
         for theme in /opt/omarchy/themes/*; do
           test -d "/usr/share/omarchy/themes/${theme##*/}/backgrounds"

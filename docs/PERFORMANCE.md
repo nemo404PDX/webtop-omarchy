@@ -42,3 +42,9 @@ The Node benchmark needs an already-running isolated trial, Chrome, Node.js 22+,
 ## GPU path
 
 `selkies gpu-probe` reported no GPU and `/dev/dri` was absent on the tested Mac Docker VM. The [Docker Desktop GPU passthrough documentation](https://docs.docker.com/desktop/features/gpu/) describes ordinary `--gpus` passthrough only for Windows WSL2 with a supported NVIDIA GPU. Native Linux Docker on suitable graphics hardware and Windows/WSL2 are separate acceleration candidates. Docker Model Runner's host Metal inference backend is not general graphics passthrough to an Arch Linux desktop. GPU acceleration is not required for the CPU baseline.
+
+## Direct compositor experiment
+
+Selkies exposes an external Wayland capture mode. On the tested Mac Docker VM, the patched Hyprland failed standalone startup with `CBackend::create() failed!` (no GPU/DRM device and no parent Wayland socket). An isolated Selkies process accepted the already-nested Hyprland socket and started its server with software Pixman, but that is **not** a replacement for a standalone compositor, and startup alone is not a frame throughput result. The current nested path is retained. A headless allocator/backend or suitable graphics device is needed before testing a truly single-compositor pipeline.
+
+With native capture, titlebars and LazyVim added, a repeat of the tiled 40-lines/s workload yielded 28.0 presented callbacks/s and 274.6% container CPU (254.4% Hyprland), at 1728×1046. The monitor reported 60 Hz; the build was finishing in the background, so treat it as a parity smoke measurement rather than a controlled comparison. It is consistent with the previous 28.3 callbacks/s automated three-worker repeat.
