@@ -4,6 +4,9 @@ cd /opt/webtop/overrides
 install -Dm644 fastfetch.jsonc /etc/fastfetch/config.jsonc
 install -m755 bin/omarchy-version /opt/omarchy/bin/omarchy-version
 install -m644 menu.json /opt/omarchy/default/omarchy/omarchy-menu.jsonc
+# Keep the native grid free of legacy Webtop/Xfce duplicate launchers.
+printf "\n" >> /opt/omarchy/default/omarchy/launcher.hides
+cat launcher-webtop.hides >> /opt/omarchy/default/omarchy/launcher.hides
 install -m644 shell.json /opt/omarchy/config/omarchy/shell.json
 install -m644 /opt/omarchy/default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy.ttf
 install -m644 fonts.conf /etc/fonts/conf.d/48-webtop.conf

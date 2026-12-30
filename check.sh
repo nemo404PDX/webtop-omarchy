@@ -29,6 +29,8 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         command -v omarchy-launch-about >/dev/null
         jq -e ".[\"desktop.about\"].action == \"omarchy-launch-about\"" /opt/omarchy/default/omarchy/omarchy-menu.jsonc >/dev/null
         grep -qx "Exec=omarchy-launch-about" /usr/share/applications/org.omarchy.about.desktop
+        grep -qx "Icon=omarchy" /usr/share/applications/org.omarchy.about.desktop
+        grep -qx "thunar" /opt/omarchy/default/omarchy/launcher.hides
         redraw=partial
         if [[ -e $HOME/.config/omarchy/webtop-full-redraw ]]; then redraw=full; fi
         test "$(webtop-render status)" = "$redraw"
