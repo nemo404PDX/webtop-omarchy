@@ -44,13 +44,18 @@ RUN curl -fsSL --retry 3 https://pkgs.omarchy.org/stable/x86_64/omarchy-themes-b
     bsdtar -xf /tmp/stills -C / usr/share/omarchy/themes usr/share/licenses/omarchy-themes-backgrounds
 
 FROM hyprland AS omarchy
-RUN pacman -S --needed --noconfirm inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-imageformats imagemagick libqalculate ripgrep fd xdg-desktop-portal xdg-desktop-portal-gtk gnome-themes-extra ffmpegthumbnailer kcolorscheme kconfig kiconthemes && pacman -Scc --noconfirm
+# Arch ARM rolls forward frequently. Use a single HTTPS mirror for the database
+# and all packages instead of mixing stale geo-mirror metadata and downloads.
+ARG OMARCHY_ARCH_MIRROR=https://ca.us.mirror.archlinuxarm.org
+RUN printf 'Server = %s/$arch/$repo\n' "$OMARCHY_ARCH_MIRROR" > /etc/pacman.d/mirrorlist && \
+    pacman -Syyu --needed --noconfirm \
+      inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats imagemagick libqalculate ripgrep fd \
+      xdg-desktop-portal xdg-desktop-portal-gtk gnome-themes-extra ffmpegthumbnailer kcolorscheme kconfig kiconthemes \
+      socat neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip slurp wtype libnotify inetutils fastfetch && \
+    pacman -Scc --noconfirm
 COPY --from=omarchy-source /src/ /opt/omarchy/
-RUN pacman -S --needed --noconfirm socat && pacman -Scc --noconfirm
-RUN pacman -S --needed --noconfirm neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip && pacman -Scc --noconfirm
-RUN pacman -S --needed --noconfirm slurp wtype libnotify inetutils fastfetch && pacman -Scc --noconfirm
 COPY --from=stills /usr/share/omarchy/themes/ /usr/share/omarchy/themes/
 COPY --from=stills /usr/share/licenses/omarchy-themes-backgrounds/ /usr/share/licenses/omarchy-themes-backgrounds/
-ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy
+ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy SELKIES_WEB_ROOT=/usr/share/selkies/web
 COPY overrides/ /opt/webtop/overrides/
 RUN bash /opt/webtop/overrides/install-native-apps.sh && bash /opt/webtop/overrides/install.sh

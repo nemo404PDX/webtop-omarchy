@@ -8,6 +8,7 @@ hl.bind("ALT + D", hl.dsp.exec_cmd("omarchy-shell omarchy.dock apps"))
 dofile(os.getenv("HOME") .. "/.local/state/omarchy/current/theme/hyprland.lua")
 -- Printable Option chords can become special characters in macOS browsers.
 hl.bind("CTRL + Space", hl.dsp.exec_cmd("omarchy-menu toggle root"))
+hl.bind("CTRL + SHIFT + Q", hl.dsp.window.close())
 hl.bind("F2", hl.dsp.exec_cmd("omarchy-menu toggle root"))
 hl.bind("F3", hl.dsp.exec_cmd("omarchy-shell omarchy.dock apps"))
 hl.bind("F4", hl.dsp.exec_cmd("webtop-themes"))

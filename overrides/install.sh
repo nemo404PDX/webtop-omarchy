@@ -11,6 +11,7 @@ install -m644 fonts.conf /etc/fonts/conf.d/48-webtop.conf
 # User-level MIME settings can still override these system defaults.
 install -d /etc/xdg
 { printf '[Default Applications]\n'; grep -E '=(folio|omaview)\.desktop$' /opt/omarchy/default/applications/mimeapps.list; } > /etc/xdg/mimeapps.list
+python /opt/webtop/overrides/patch-webtop-keyboard.py
 install -m644 profile.sh /etc/profile.d/webtop.sh
 install -m755 bin/* /usr/local/bin/
 ln -s /usr/bin/foot /usr/local/bin/xdg-terminal-exec

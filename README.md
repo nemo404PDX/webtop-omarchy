@@ -61,7 +61,7 @@ The Dockerfile verifies the SHA-256 of the architecture-independent [Omarchy sti
 
 ## Desktop tools
 
-The dock starts hidden. Use Ctrl + Space to launch Files (Thunar), Neovim, Yazi, Tmux or System monitor (btop). F3 still opens the app grid. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
+The dock starts hidden. Use Ctrl + Space → Desktop → Close focused window if the browser consumes the shortcut. Use Ctrl + Space to launch Files (Folio), Neovim, Yazi, Tmux or System monitor (btop). F3 still opens the app grid. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
 
 Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prompt and selected aliases. Personal `~/.bashrc` settings load afterwards. First launch seeds missing Starship, tmux and btop files in `~/.config` without replacing existing ones. The btop palette follows the active theme when opened. It runs without elevated capabilities, so some counters may be unavailable. Neovim uses the standard Arch package without a plugin bootstrap.
 
@@ -105,7 +105,7 @@ To change defaults in `.env`, use `WEBTOP_CLIPBOARD=true` (both), `in` (browser 
 
 ## Keyboard
 
-Click inside the stream first. Alt is Option on a Mac. Some shortcuts may be intercepted by the host browser.
+Click inside the stream first. Both Option keys send Linux Alt on a Mac. Use the host input method or paste special characters when needed. Command-to-Control remains governed by the Webtop setting. Some browser and macOS shortcuts cannot be forwarded in a regular window.
 
 | Keys | Action |
 | --- | --- |
@@ -115,7 +115,7 @@ Click inside the stream first. Alt is Option on a Mac. Some shortcuts may be int
 | Alt + Shift + 1–9 | Move window to workspace |
 | Alt + arrows | Focus a neighboring window |
 | Alt + F | Toggle fullscreen |
-| Alt + Shift + Q | Close the focused window |
+| Ctrl + Shift + Q or Alt + Shift + Q | Close the focused window |
 
 ## What stays local
 

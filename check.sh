@@ -49,6 +49,11 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         test -s "$HOME/.local/state/omarchy/current/icons.revision"
         test -s "$HOME/.local/state/omarchy/current/theme/qtengine.colors"
         test -s "$HOME/.config/qtengine/config.json"
+        test "$SELKIES_WEB_ROOT" = /usr/share/selkies/web
+        curl -fsS http://127.0.0.1:3000/ | grep -F "selkies-core.js?v=webtop-alt-1" >/dev/null
+        served=$(curl -fsS "http://127.0.0.1:3000/selkies-core.js?v=webtop-alt-1" | sha256sum | cut -d" " -f1)
+        expected=$(sha256sum /usr/share/selkies/web/selkies-core.js | cut -d" " -f1)
+        test "$served" = "$expected"
         test "$(xdg-mime query default inode/directory)" = folio.desktop
         test "$(xdg-mime query default image/png)" = omaview.desktop
         test -e /usr/lib/qt6/plugins/platformthemes/libqt6engine-plugin.so

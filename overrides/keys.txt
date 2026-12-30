@@ -17,6 +17,6 @@
  Alt + arrows      Focus window
  Alt + V           Toggle floating
  Alt + F           Fullscreen
- Alt + W           Close window
+ Ctrl + Shift + Q  Close window (also Alt + W)
 
  Use Option for Alt and Fn for function keys on a Mac. Press Enter to close.
