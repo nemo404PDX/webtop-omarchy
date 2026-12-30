@@ -38,7 +38,7 @@ A fresh profile opens in **Tokyo Night** with the dock visible on empty workspac
 
 ![The Omarchy launcher open over a Foot terminal, showing Apps, Files, Mac Shared, Themes and Wallpaper](docs/images/terminal-menu.png)
 
-On Mac keyboards, hold **Fn** if the function keys control hardware. If the browser intercepts a shortcut, use the menu.
+On Mac keyboards, hold **Fn** if the function keys control hardware. **Option + K** opens the native searchable keyboard guide (the text cheat sheet remains available as `webtop-keys`). If the browser intercepts a shortcut, use the menu.
 
 | Shortcut | Action |
 | --- | --- |
@@ -85,7 +85,7 @@ Open **Ctrl + Space → Desktop** for clipboard history, screenshots and alerts.
 | F7 / Shift + F7 | Replay recent alerts / dismiss visible alerts |
 | F8 / F9 | Save a region / full Webtop screen as a PNG |
 | Shift + F8 / Shift + F9 | Copy a region / full screen to the Webtop clipboard |
-| Ctrl + Shift + 1–9 | Move the focused window to another workspace |
+| Ctrl + Shift + 1–0 | Move the focused window to another workspace |
 
 For regions, drag to select or press Escape to cancel. Open **Desktop → Saved screenshots** for `~/Pictures/Screenshots` in the persistent home volume. The capture uses Grim and Slurp inside Hyprland. It excludes the Mac desktop and browser frame.
 
@@ -111,10 +111,21 @@ Click inside the stream first. Both Option keys send Linux Alt on a Mac. Use the
 | --- | --- |
 | Alt + Enter | Open Foot (xterm on i3) |
 | Alt + B | Open the Chromium start page |
-| Control + 1–9 or Alt + 1–9 | Switch workspace in Omarchy |
-| Alt + Shift + 1–9 | Move window to workspace |
+| Control + 1–0 or Alt + 1–0 | Switch workspace in Omarchy |
+| Alt + Shift + 1–0 | Move window to workspace |
 | Alt + arrows | Focus a neighboring window |
 | Alt + F | Toggle fullscreen |
+| Alt + Shift + F | Maximize window |
+| Alt + J | Toggle split direction |
+| Alt + L / Alt + Shift + L | Cycle tiled, floating and scrolling workspace layouts |
+| Alt + M | Minimize into the dock; click its icon to restore |
+| Alt + S / Alt + Shift + S | Toggle scratchpad / move window into it |
+| Alt + G | Toggle window grouping |
+| Alt + Shift + arrows | Swap tiled windows |
+| Alt + - / = | Resize window horizontally |
+| Alt + left/right mouse drag | Move / resize a window |
+| Alt + Tab / Alt + Shift + Tab | Cycle windows |
+| Alt + O | Pop or pin window |
 | Ctrl + Shift + Q or Alt + Shift + Q | Close the focused window |
 
 ## What stays local

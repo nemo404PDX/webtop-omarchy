@@ -39,6 +39,8 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         test "$(omarchy-shell shell ping)" = ok
         test "$(omarchy-shell notifications ping)" = ok
         hyprctl binds -j | jq -e "[.[] | select(.modmask == 0) | .key] | contains([\"F5\",\"F6\",\"F7\",\"F8\",\"F9\"])" >/dev/null
+        test "$(hyprctl eval "assert(o.workspace_mode)")" = ok
+        hyprctl binds -j | jq -e "[.[] | .description] | contains([\"Minimize window to the dock\",\"Toggle scratchpad\",\"Cycle workspace layout\",\"Toggle window grouping\"])" >/dev/null
         hyprctl layers | grep "namespace: omarchy-bar,"
         test -s "$HOME/.local/state/omarchy/current/theme/shell.toml"
         # Check the app-facing GTK settings on the actual desktop bus.

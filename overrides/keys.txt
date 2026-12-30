@@ -12,11 +12,24 @@
  F10               Open Mac Shared
  Alt + Enter       Foot terminal
  Alt + B           Chromium
- Ctrl + 1–9        Select workspace (also Alt + 1–9)
- Ctrl + Shift + 1–9 Move window (also Alt + Shift + 1–9)
+ Ctrl + 1–0        Select workspace (also Alt + 1–0)
+ Ctrl + Shift + 1–0 Move window (also Alt + Shift + 1–0)
  Alt + arrows      Focus window
  Alt + V           Toggle floating
  Alt + F           Fullscreen
+ Alt + Shift + F   Maximize
+ Alt + J           Toggle window split
+ Alt + L           Cycle workspace layout
+ Alt + Shift + L   Cycle layout backwards
+ Alt + M           Minimize to dock
+ Alt + S           Toggle scratchpad
+ Alt + Shift + S   Move window to scratchpad
+ Alt + G           Toggle window grouping
+ Alt + Shift + arrows  Swap tiled windows
+ Alt + - / =       Resize tiled window
+ Alt + left/right mouse  Drag/resize window
+ Alt + Tab         Cycle windows
+ Alt + O           Pop out / pin window
  Ctrl + Shift + Q  Close window (also Alt + W)
 
  Use Option for Alt and Fn for function keys on a Mac. Press Enter to close.

@@ -23,6 +23,9 @@ fc-cache -f
 sed -i '/^exec .*Hyprland/i source /etc/profile.d/webtop.sh\nwebtop-init' /defaults/startwm_wayland.sh
 sed -i 's|qs -p /opt/webtop/shell.qml|qs -p /opt/omarchy/shell/shell.qml|; /hl.exec_cmd("bash .*launch.sh")/d' /opt/webtop/hyprland.lua
 cat desktop.lua >> /opt/webtop/hyprland.lua
+# The upstream shortcut guide scans the user's usual Hyprland config path.
+# Here the effective compositor config lives in the image.
+sed -i 's|local config = os.getenv("HOME") .. "/.config/hypr/hyprland.lua"|local config = "/opt/webtop/hyprland.lua"|' /opt/omarchy/bin/omarchy-menu-keybindings
 # The software scene graph has no shader mask support. Draw the actual preview.
 sed -i 's/layer.enabled: maskShape.layer.enabled/layer.enabled: false/' /opt/omarchy/shell/plugins/image-picker/ImagePicker.qml
 install -m755 bin/omarchy-theme-set /opt/omarchy/bin/omarchy-theme-set

@@ -7,14 +7,14 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 - Native Quickshell bar, menu, app grid and dock. The dock uses the upstream First app visibility default; only available native pins are present. Browser and Terminal are real stand-in launchers, and legacy Webtop duplicates are hidden from the app grid without removing the tools.
 - Native Omarchy theme palettes, icon templates, still wallpapers, GTK and Qt theming. Theme selection changes the entire theme; wallpaper selection changes only the background.
 - Folio file manager, PNG thumbnails and floating Quick Look, Omaview media viewer, Mac shared directory and clipboard.
-- Basic tiling, workspace selection and window movement, floating and fullscreen windows, screenshots, notification history, Foot, Neovim (standard package), tmux, btop, Yazi.
+- Native workspace layouts (tiling, floating, scrolling), window swap and resize, scratchpad, group toggle, dock minimize and restore, fullscreen, and searchable shortcut guide. Browser tests verified the layout cycle, scratchpad, grouping, and minimize/dock restore. Screenshots, notification history, Foot, Neovim (standard package), tmux, btop and Yazi are available.
 - Both Mac Option keys forward as Linux Alt in the browser. Browser-reserved and host-reserved shortcuts may still require a Webtop equivalent.
 
 ## Remaining desktop work
 
 | Area | Gap |
 | --- | --- |
-| Window workflow | Native minimize/restore, scratchpad, grouping, split and swap, resizing, workspace layouts, titlebars and shortcut guide. |
+| Window workflow | Floating titlebars (matching Hyprland plugin), more group/workspace shortcuts, Quake console, and remaining native window rules. Basic layout modes and minimize/restore are working. |
 | File integration | Standard home directories, Folio Open/Save portal, PDF Quick Look and document associations. Test actual dialogs, not just MIME defaults. |
 | Daily applications | Papers, Plain, Omawrite, Omacalc, Pinta and their native icons/launchers. |
 | Capture | Omasnap annotation, color picker, OCR and screen recording. |
