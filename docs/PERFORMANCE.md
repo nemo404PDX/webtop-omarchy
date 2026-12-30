@@ -48,3 +48,15 @@ The Node benchmark needs an already-running isolated trial, Chrome, Node.js 22+,
 Selkies exposes an external Wayland capture mode. On the tested Mac Docker VM, the patched Hyprland failed standalone startup with `CBackend::create() failed!` (no GPU/DRM device and no parent Wayland socket). An isolated Selkies process accepted the already-nested Hyprland socket and started its server with software Pixman, but that is **not** a replacement for a standalone compositor, and startup alone is not a frame throughput result. The current nested path is retained. A headless allocator/backend or suitable graphics device is needed before testing a truly single-compositor pipeline.
 
 With native capture, titlebars and LazyVim added, a repeat of the tiled 40-lines/s workload yielded 28.0 presented callbacks/s and 274.6% container CPU (254.4% Hyprland), at 1728×1046. The monitor reported 60 Hz; the build was finishing in the background, so treat it as a parity smoke measurement rather than a controlled comparison. It is consistent with the previous 28.3 callbacks/s automated three-worker repeat.
+
+## Gamescope CPU-only experiment
+
+[Gamescope](https://github.com/ValveSoftware/gamescope) is a Wayland microcompositor with XWayland support, designed to reduce copies and use Vulkan compute or direct DRM/KMS scanout where available. It also has a headless backend. It is not a drop-in replacement for the Hyprland-specific Omarchy shell.
+
+A disposable container from the deployed image (no home/share mounts, no extra Docker capabilities) installed Arch ARM `gamescope 3.17.4-1`, `vulkan-swrast 1:26.3.3-1` and `vulkan-tools 1.4.370.0-1`. With `VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json`, Vulkan successfully enumerated `llvmpipe (LLVM 23.1.7, 128 bits)` as a CPU physical device. Running as the non-root container user in a private runtime directory:
+
+```sh
+gamescope --backend headless --expose-wayland -W 1280 -H 720 -r 30 -- sleep 5
+```
+
+Gamescope selected llvmpipe, reported no DRM format modifiers or `VK_EXT_physical_device_drm`, started its headless Wayland compositor and XWayland (software fallback), then reported `vkAllocateMemory failed (VkResult: -2)` and aborted at `MouseCursor::getTexture(): Assertion m_texture failed` (status 134). PipeWire capture also did not initialize in this minimal probe. The [3.17.4 renderer source](https://github.com/ValveSoftware/gamescope/blob/3.17.4/src/rendervulkan.cpp) marks flippable textures exportable and requests DMA-BUF memory; [the cursor path](https://github.com/ValveSoftware/gamescope/blob/3.17.4/src/steamcompmgr.cpp) requests a flippable texture. This is consistent with a software-buffer compatibility issue, not evidence that ordinary RAM was exhausted. No frames were benchmarked. A real CPU-only port would need a working software-buffer exchange/capture path, while preserving the Hyprland protocol expectations of Quickshell. Do not replace the working compositor or add Gamescope as a required dependency on the present evidence.
