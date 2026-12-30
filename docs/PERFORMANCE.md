@@ -60,3 +60,15 @@ gamescope --backend headless --expose-wayland -W 1280 -H 720 -r 30 -- sleep 5
 ```
 
 Gamescope selected llvmpipe, reported no DRM format modifiers or `VK_EXT_physical_device_drm`, started its headless Wayland compositor and XWayland (software fallback), then reported `vkAllocateMemory failed (VkResult: -2)` and aborted at `MouseCursor::getTexture(): Assertion m_texture failed` (status 134). PipeWire capture also did not initialize in this minimal probe. The [3.17.4 renderer source](https://github.com/ValveSoftware/gamescope/blob/3.17.4/src/rendervulkan.cpp) marks flippable textures exportable and requests DMA-BUF memory; [the cursor path](https://github.com/ValveSoftware/gamescope/blob/3.17.4/src/steamcompmgr.cpp) requests a flippable texture. This is consistent with a software-buffer compatibility issue, not evidence that ordinary RAM was exhausted. No frames were benchmarked. A real CPU-only port would need a working software-buffer exchange/capture path, while preserving the Hyprland protocol expectations of Quickshell. Do not replace the working compositor or add Gamescope as a required dependency on the present evidence.
+
+## Independent software buffer path
+
+The [CPU buffer experiment](../experiments/cpu-buffer/README.md) verifies the common
+alternative without committing to either compositor: software EGL, Vulkan
+host-memory import, direct shader rendering into a memfd-backed image,
+cross-process verification, software H.264 encoding, and a real double-buffered
+Wayland stream displayed in Chrome through Selkies Pixman. The tested Mesa
+driver reports DMA-BUF **import but not export** for these buffer/image usages;
+the LinuxKit guest has no DRM device, udmabuf or DMA-BUF heap exporter. The
+shared-memory path does not pretend a memfd is a DMA-BUF. No production
+compositor or default build has been changed by this experiment.
