@@ -13,6 +13,9 @@ export XDG_RUNTIME_DIR=/config/.XDG LD_LIBRARY_PATH=/opt/sw/lib
 export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er '.[0].instance')
 hyprctl monitors -j | jq -r '.[] | "\(.width)x\(.height) @ \(.refreshRate) Hz, scale \(.scale)"'
 echo "Redraw mode: $(webtop-render status)"
+pid=$(pgrep -nx Hyprland)
+threads=$(tr '\0' '\n' <"/proc/$pid/environ" | sed -n 's/^LP_NUM_THREADS=//p')
+echo "Mesa software-rendering workers: ${threads:-unknown}"
 cd /sys/fs/cgroup
 usage() { awk '$1=="usage_usec" {print $2}' cpu.stat; }
 read -r start _ </proc/uptime

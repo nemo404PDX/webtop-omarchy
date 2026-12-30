@@ -1,0 +1,44 @@
+# CPU rendering performance
+
+Measured on Apple Silicon Docker Desktop, with four vCPUs and 4.8 GiB of VM RAM. The trial uses a fresh Chrome profile streaming the same 1728×1046 desktop, the same Tokyo Night theme, H.264 settings, and a controlled terminal scroll. The main desktop is left alone during tests. 100% CPU means one logical core, not 100% of the whole VM.
+
+## Results (December 30, 2026)
+
+| Renderer / workload | Container CPU | Hyprland CPU | Presented-video callbacks / second |
+| --- | ---: | ---: | ---: |
+| Previous unoptimized, 2 workers, tiled 20 lines/s | 171.6% | 156.4% | 20.2 |
+| Optimized, 2 workers, tiled 20 lines/s | 170.5% | 155.7% | 20.2 |
+| Optimized, 1 worker, tiled 20 lines/s | 101.6% | 90.8% | 13.0 |
+| Optimized, 3 workers, tiled 20 lines/s | 258.1% | 238.5% | 29.4 |
+| Optimized, 2 workers, tiled 40 lines/s | 173.1% | 156.6% | 20.1 |
+| Optimized, 3 workers, tiled 40 lines/s | 261.4% | 239.2% | 29.2 |
+| Optimized, 4 workers, tiled 40 lines/s | 270.0% | 247.7% | 30.0 |
+| Optimized, 3 workers, 60 Hz target, tiled 40 lines/s | 262.8% | 240.9% | 29.8 |
+| Final auto setting (3 workers), repeated tiled 40 lines/s | 277.4% | 257.0% | 28.3 |
+| Optimized, 2 workers, damage-only readback, 850×500 floating | 163.1% | 139.9% | 30.3 |
+| Optimized, 2 workers, normal readback, 850×500 floating | 150.3% | 127.2% | 30.2 |
+
+The optimizing compiler solved the rolling-package ABI problem but did not materially reduce the measured scrolling CPU cost. Three workers get near the configured 30 Hz nested display target, increasing measured heavy-motion callback rate by about 40–45% versus two workers, at higher active CPU use. Four gave only a small additional gain. Raising the nested output target to 60 Hz did not materially improve the measured throughput; keep the existing 30 Hz target. One worker dropped responsiveness substantially. These are observational measurements, with the final auto setting repeated; the one-worker output reported 60 Hz while the other table runs except the explicit 60 Hz trial reported 30 Hz, and video callbacks can include duplicate frames. These numbers are not input latency measurements, absolute guarantees, or independent measurements of compiler optimization alone.
+
+The readback experiment did not improve this representative workload, so full-frame shared-memory readback remains the default. Partial compositor redraws remain the default; the existing Full redraws menu is a fallback for stale pixels. The optimized image also passed actual browser resize and streamed screenshot checks.
+
+## Choose CPU worker count
+
+```dotenv
+WEBTOP_RENDER_THREADS=auto
+```
+
+Auto uses up to three software rendering workers, leaving one available CPU when possible. For a more resource-constrained host, use `WEBTOP_RENDER_THREADS=2`; use a higher number only if a measured workload benefits. Recreate the desktop after changing the setting.
+
+```sh
+sh performance.sh 10
+node benchmarks/browser-stream.mjs wo-fresh 3443 normal tiled 20
+node benchmarks/browser-stream.mjs wo-fresh 3443 heavy tiled 40
+node benchmarks/browser-stream.mjs wo-fresh 3443 floating floating 20
+```
+
+The Node benchmark needs an already-running isolated trial, Chrome, Node.js 22+, and the project TLS root already trusted. It creates an isolated Chrome profile, opens a disposable terminal in workspace 9, and reports CPU and frame callback timing. Use the same viewport, theme, window mode and workload for comparisons; run trials sequentially with other workloads stopped.
+
+## GPU path
+
+`selkies gpu-probe` reported no GPU and `/dev/dri` was absent on the tested Mac Docker VM. The [Docker Desktop GPU passthrough documentation](https://docs.docker.com/desktop/features/gpu/) describes ordinary `--gpus` passthrough only for Windows WSL2 with a supported NVIDIA GPU. Native Linux Docker on suitable graphics hardware and Windows/WSL2 are separate acceleration candidates. Docker Model Runner's host Metal inference backend is not general graphics passthrough to an Arch Linux desktop. GPU acceleration is not required for the CPU baseline.

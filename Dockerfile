@@ -7,14 +7,18 @@ RUN sed -i 's|/usr/bin/i3 |/usr/bin/i3 -c /opt/webtop/i3.conf |' /defaults/start
     i3 -C -c /opt/webtop/i3.conf
 
 FROM upstream AS base
-RUN pacman -Syu --needed --noconfirm hyprland quickshell grim jq wl-clipboard && \
+# Compiler and desktop share one Arch ARM package database and ABI snapshot.
+ARG OMARCHY_ARCH_MIRROR=https://ca.us.mirror.archlinuxarm.org
+RUN printf 'Server = %s/$arch/$repo\n' "$OMARCHY_ARCH_MIRROR" > /etc/pacman.d/mirrorlist && \
+    pacman -Syyu --needed --noconfirm hyprland quickshell grim jq wl-clipboard && \
     pacman -Scc --noconfirm
 
 FROM base AS compiler
 RUN pacman -S --needed --noconfirm base-devel cmake ninja git hyprwayland-scanner wayland-protocols libdisplay-info libliftoff vulkan-headers
 WORKDIR /tmp
 COPY wayland/compile.sh wayland/export-renderer.sh /opt/
-ARG JOBS=3
+ARG JOBS=2
+ARG RENDERER_OPT_LEVEL=2
 RUN bash /opt/compile.sh
 
 FROM scratch AS binaries
@@ -28,7 +32,7 @@ COPY wayland/session.sh /defaults/startwm_wayland.sh
 
 FROM sway AS hyprland
 ENV WEBTOP_SESSION=hyprland SELKIES_ENABLE_CURSORS="false|locked"
-COPY .renderer/ /opt/sw/
+COPY --from=compiler /renderer/ /opt/sw/
 
 FROM base AS omarchy-source
 ARG OMARCHY_VERSION=4.6.1
@@ -44,11 +48,9 @@ RUN curl -fsSL --retry 3 https://pkgs.omarchy.org/stable/x86_64/omarchy-themes-b
     bsdtar -xf /tmp/stills -C / usr/share/omarchy/themes usr/share/licenses/omarchy-themes-backgrounds
 
 FROM hyprland AS omarchy
-# Arch ARM rolls forward frequently. Use a single HTTPS mirror for the database
-# and all packages instead of mixing stale geo-mirror metadata and downloads.
-ARG OMARCHY_ARCH_MIRROR=https://ca.us.mirror.archlinuxarm.org
-RUN printf 'Server = %s/$arch/$repo\n' "$OMARCHY_ARCH_MIRROR" > /etc/pacman.d/mirrorlist && \
-    pacman -Syyu --needed --noconfirm \
+# Do not refresh the package database independently of the renderer, or a
+# rolling Arch library upgrade can invalidate the compiled binaries' ABI.
+RUN pacman -S --needed --noconfirm \
       inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats imagemagick libqalculate ripgrep fd \
       xdg-desktop-portal xdg-desktop-portal-gtk gnome-themes-extra ffmpegthumbnailer kcolorscheme kconfig kiconthemes \
       xdg-user-dirs qt6-webengine papers webp-pixbuf-loader \

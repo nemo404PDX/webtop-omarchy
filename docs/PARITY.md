@@ -39,6 +39,6 @@ A fresh project creates a new home volume; the explicit share prevents tests fro
 
 ## Build status
 
-Official pinned Folio, Omaview, QtEngine, Plain, Omawrite, Omacalc and Pinta ARM packages are verified by checksum and signature. The desktop and file workflows have been verified in an isolated trial image. Rolling Arch ARM packages can change ABI: a rebuild with December 30's package metadata succeeds at installation, but the locally cached renderer links to older libhyprgraphics and libdisplay-info SONAMEs. Do not deploy that fresh image with the stale renderer. Rebuild the renderer against a compatible dependency set and verify actual streamed startup before promotion.
+Official pinned Folio, Omaview, QtEngine, Plain, Omawrite, Omacalc and Pinta ARM packages are verified by checksum and signature. The desktop and file workflows have been verified in an isolated trial image. The optimized renderer and runtime now build from one Arch ARM dependency snapshot without local precompiled binaries. The fresh image resolves libhyprgraphics.so.8 and libdisplay-info.so.4 and successfully starts the streamed Omarchy session. See [performance measurements](PERFORMANCE.md) for the tested software-rendering tradeoffs.
 
 See the [main README](../README.md) for the supported workflow and shortcuts.

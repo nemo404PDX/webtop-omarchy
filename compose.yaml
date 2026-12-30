@@ -11,6 +11,7 @@ services:
       TITLE: Webtop Omarchy
       SELKIES_UI_ICON: /opt/branding/omarchy_icon.png
       WEBTOP_SCALE: ${WEBTOP_SCALE:-1}
+      WEBTOP_RENDER_THREADS: ${WEBTOP_RENDER_THREADS:-auto}
       SELKIES_USE_CSS_SCALING: "true|locked"
       SELKIES_ENABLE_CLIPBOARD: "${WEBTOP_CLIPBOARD:-true}"
       SELKIES_CLIPBOARD_SEAMLESS: "${WEBTOP_SEAMLESS:-true}"

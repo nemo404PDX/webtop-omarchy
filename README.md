@@ -10,14 +10,14 @@ Run [Omarchy’s desktop shell](https://github.com/omacom/omarchy/tree/v4.6.1/sh
 
 ## Quick start
 
-You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and 10 GiB of free disk space. Run the setup script from the repository root.
+You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and at least 25 GiB of free disk space. Run the setup script from the repository root.
 
 ```sh
 sh setup.sh
 ```
 
 1. Check the certificate name and fingerprint printed by the script. If you approve, it adds the project’s local HTTPS root to your macOS login Keychain. Repeat runs reuse the certificate.
-2. Let Docker build Hyprland and start the desktop. The first build can take several minutes. No Homebrew packages are required.
+2. Let Docker build Hyprland and start the desktop. The first optimized build compiles the compositor from source and can take considerably longer than a cached rebuild. No Homebrew packages are required.
 3. Open [https://127.0.0.1:3001/](https://127.0.0.1:3001/) or [https://localhost:3001/](https://localhost:3001/). For a window without tabs, use Chrome’s **Install** option. Keep using the same address so Chrome recognizes the installed app.
 4. Run `sh check.sh` to verify HTTPS, Hyprland, the shell, the active theme and the shared folder.
 
@@ -136,7 +136,7 @@ A fresh clone recreates the desktop defaults. Your personal session stays on the
 | --- | --- | --- |
 | Git repository | Build scripts, desktop settings, app icon and the two screenshots in this guide | Checked out with the source |
 | Docker image | Omarchy shell, applications, themes, official wallpapers and upstream license files | Downloaded or built during setup |
-| `.renderer/` and `.tls/` | Compiled graphics binaries and local HTTPS files | Generated locally and ignored by Git |
+| `.tls/` | Local HTTPS files | Generated locally and ignored by Git |
 | Docker volume `home` | Linux home at `/config`, including profiles, theme choices, clipboard history and screenshots | Created on first launch and reused across sessions |
 | `shared/` | Files exchanged with Finder, including custom wallpapers | Mounted read-write from the Mac and ignored by Git |
 | `.env` | Optional local settings such as `WEBTOP_PORT` and `TZ` | Create locally to override port 3001 or `America/Los_Angeles` |
@@ -161,7 +161,7 @@ Remove any obsolete Webtop Omarchy Local certificate from the login Keychain usi
 
 ## Change session
 
-Save your work first. Switching sessions recreates the desktop and closes its windows. All four share the same home volume. The selection applies to that invocation. Plain Compose builds and setup default to Omarchy. Run setup before the first Compose build to prepare the local renderer binaries.
+Save your work first. Switching sessions recreates the desktop and closes its windows. All four share the same home volume. The selection applies to that invocation. Plain Compose builds and setup default to Omarchy. The renderer builds inside Docker, using the same package database as the desktop runtime.
 
 | Command | Session |
 | --- | --- |
@@ -185,7 +185,7 @@ Browser fullscreen and window resizing use a one-second settling interval before
 
 From the Mac repo directory, run `sh performance.sh` for a ten-second sample or `sh performance.sh 30` for a longer one. It reports compositor resolution, configured refresh rate, average container CPU (100% is one logical core) and container memory including cache. It does not measure browser latency or total Mac memory. Compare modes with the same window size and workload, after the notification fades. Partial redraws can reduce work for small updates, but measured idle CPU varies with the session and display size.
 
-On Retina displays, keep CSS scaling enabled and reduce the browser window size if rendering slows. The desktop uses CPU rendering. Giving Docker more memory alone may have little effect when the bottleneck is redrawing pixels.
+On Retina displays, keep CSS scaling enabled. The Apple Silicon Docker VM tested here does not expose a DRI graphics device; the desktop uses Mesa CPU rendering. `WEBTOP_RENDER_THREADS=auto` selects up to three rendering workers, leaving one available CPU for encoding and other work. Override with a positive integer in `.env` and recreate the session. Three workers gave noticeably more motion throughput on the tested four-vCPU VM without changing resolution or compression quality. See [measured results](docs/PERFORMANCE.md).
 
 ## Graphics and rebuilds
 
@@ -193,9 +193,16 @@ The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailabl
 
 The runtime uses `/opt/sw` for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use `WEBTOP_SCALE=1` unless you need larger Hyprland controls.
 
-The generated `.renderer` directory is local to this CPU architecture and excluded from Git. To rebuild it explicitly after changing the compiler stage or base packages, run the following from the repository root.
+The renderer is compiled with `-O2` by default with two concurrent compiler jobs. Docker copies the compiled binaries directly from the compiler stage into the runtime, so stale host-side binaries cannot be mixed with new runtime libraries. The compiler and runtime share one Arch ARM package database. To refresh package metadata and rebuild explicitly, run the following from the repository root.
 
 ```sh
-docker build --target binaries --output type=local,dest=.renderer .
+docker build --no-cache-filter base --target omarchy -t webtop-omarchy-desktop .
 sh session.sh omarchy
+```
+
+For a controlled before/after performance comparison, run the browser benchmark only against a **disposable, separately named Compose project** with its own home and share. It uses a fresh headless Chrome profile, fixes the viewport to 1728×1046, measures 10 seconds idle and 12 seconds of controlled Foot scrolling, and reports container CPU, per-process CPU attribution and presented-video frame callback timing. Idle video callbacks can be zero because unchanged frames are not encoded. Node.js 22+ and Chrome are optional benchmark tools, not setup dependencies.
+
+```sh
+node benchmarks/browser-stream.mjs wo-fresh 3443 baseline tiled 20
+node benchmarks/browser-stream.mjs wo-fresh 3443 heavy tiled 40
 ```
