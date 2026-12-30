@@ -16,11 +16,15 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 | Area | Gap |
 | --- | --- |
 | Window workflow | Floating titlebars (matching Hyprland plugin), more group/workspace shortcuts, Quake console, and remaining native window rules. Basic layout modes and minimize/restore are working. |
-| Browser streaming | Reproduce and investigate persistent flicker on browser fullscreen / resizing; verify actual streamed output. |
+| Browser streaming | Resize debounce and targeted layer-layout correction verified in Chrome on the exact failing viewport sequence; check macOS fullscreen/PWA behavior on the real device and measure sustained frame pacing/CPU. |
 | Capture | Omasnap annotation, color picker, OCR and screen recording. |
 | Themes and development | Aether, native Neovim configuration, Lazygit, terminal integration, optional motion wallpapers. |
 
 Hardware controls, distro installation/upgrades, access modes and authentication are separate from desktop parity.
+
+## Browser resize verification
+
+A macOS fullscreen transition requested 1728×1084, then 1728×1046 about 560 ms later. The encoder restarted for both, and the nested compositor could retain the old background/dock layout even with full redraw enabled. Waiting 1 second for the viewport to settle suppresses the redundant resize. A lightweight in-compositor timer repairs persistent layer geometry after a size change (height-only changes were also reproducible); it does not force full redraws continuously. The Chrome trial confirmed matching stream/output/layer dimensions for 1670×1046 → 1728×1046 → 1728×1084 → 1728×1046 and visible top bar and dock. Physical fullscreen retest remains necessary.
 
 ## Fresh-profile test
 

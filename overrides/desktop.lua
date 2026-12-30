@@ -143,3 +143,29 @@ o.bind("SUPER + SHIFT + W", "Omawrite", "omawrite")
 o.bind("ALT + SHIFT + W", "Omawrite", "omawrite")
 o.bind("SUPER + SHIFT + N", "Editor", "omarchy-launch-editor")
 o.bind("ALT + SHIFT + N", "Editor", "omarchy-launch-editor")
+-- The nested Wayland backend can change output geometry without arranging
+-- the shell layers (observed on height-only browser resizes). Only repair
+-- a settled resize whose background still has the old logical dimensions.
+do
+    local last, pending = nil, false
+    hl.timer(function()
+        local mon = hl.get_monitors()[1]
+        if not mon then last, pending = nil, false; return end
+        local w, h = math.floor(mon.width / mon.scale + 0.5), math.floor(mon.height / mon.scale + 0.5)
+        local geometry = w .. "x" .. h
+        if geometry ~= last then
+            pending = last ~= nil
+            last = geometry
+            return
+        end
+        if not pending then return end
+        pending = false
+        for _, layer in ipairs(hl.get_layers()) do
+            if layer.namespace == "omarchy-background" and layer.monitor == mon and layer.mapped
+                and (layer.w ~= w or layer.h ~= h) then
+                hl.exec_cmd("hyprctl reload")
+                return
+            end
+        end
+    end, { timeout = 400, type = "repeat" })
+end

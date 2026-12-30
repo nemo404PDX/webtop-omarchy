@@ -181,7 +181,7 @@ To change versions, review the pinned source, menu format and IPC methods togeth
 
 ## Performance
 
-Omarchy redraws changed areas by default. If you see flicker or stale pixels, choose **Ctrl + Space → Desktop → Full redraws**. To switch back, choose **Partial redraws** in the same menu. Both changes apply immediately and persist in the home volume across restarts and theme switches. In Foot you can also run `webtop-render status`, `webtop-render full` or `webtop-render partial`.
+Browser fullscreen and window resizing use a one-second settling interval before changing the remote resolution. A nested Hyprland layer-layout mismatch is repaired after the size settles, without restarting the desktop or changing workspaces. Omarchy redraws changed areas by default. If you see flicker or stale pixels, choose **Ctrl + Space → Desktop → Full redraws**. To switch back, choose **Partial redraws** in the same menu. Both changes apply immediately and persist in the home volume across restarts and theme switches. In Foot you can also run `webtop-render status`, `webtop-render full` or `webtop-render partial`.
 
 From the Mac repo directory, run `sh performance.sh` for a ten-second sample or `sh performance.sh 30` for a longer one. It reports compositor resolution, configured refresh rate, average container CPU (100% is one logical core) and container memory including cache. It does not measure browser latency or total Mac memory. Compare modes with the same window size and workload, after the notification fades. Partial redraws can reduce work for small updates, but measured idle CPU varies with the session and display size.
 

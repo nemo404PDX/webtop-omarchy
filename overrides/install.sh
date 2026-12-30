@@ -18,6 +18,7 @@ install -Dm644 hyprland-portals.conf /usr/share/xdg-desktop-portal/hyprland-port
 # Folio's D-Bus chooser uses the same working thumbnail renderer as Files.
 sed -i 's|^Exec=/usr/bin/folio chooser$|Exec=/usr/local/bin/folio chooser|' /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.folio.service
 python /opt/webtop/overrides/patch-webtop-keyboard.py
+python /opt/webtop/overrides/patch-webtop-resize.py
 install -m644 profile.sh /etc/profile.d/webtop.sh
 install -m755 bin/* /usr/local/bin/
 ln -s /usr/bin/foot /usr/local/bin/xdg-terminal-exec
