@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Browser
+Exec=bash /opt/webtop/launch.sh
+Icon=omarchy-browser
+Categories=Network;WebBrowser;
+Terminal=false
+X-Omarchy-Dock-Click=workspace

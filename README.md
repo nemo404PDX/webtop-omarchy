@@ -34,7 +34,7 @@ Choose **Ctrl + Space → Desktop → About Omarchy** or search for **About Omar
 
 Run `fastfetch` for a system summary showing the pinned Omarchy desktop release and the underlying Arch Linux ARM system. Use `omarchy-version` for just the release number.
 
-A fresh profile opens in **Tokyo Night** with the dock hidden. Click inside the stream, then press **Option + Enter** to open Foot and **Ctrl + Space** to bring up the menu over it. You can also click the Omarchy icon at the top left.
+A fresh profile opens in **Tokyo Night** with the bottom dock visible. Click inside the stream, then press **Option + Enter** to open Foot and **Ctrl + Space** to bring up the menu over it. You can also click the Omarchy icon at the top left.
 
 ![The Omarchy launcher open over a Foot terminal, showing Apps, Files, Mac Shared, Themes and Wallpaper](docs/images/terminal-menu.png)
 
@@ -61,7 +61,7 @@ The Dockerfile verifies the SHA-256 of the architecture-independent [Omarchy sti
 
 ## Desktop tools
 
-The dock starts hidden. Use Ctrl + Space → Desktop → Close focused window if the browser consumes the shortcut. Use Ctrl + Space to launch Files (Folio), Neovim, Yazi, Tmux or System monitor (btop). F3 still opens the app grid. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
+The native dock starts visible with Files, Browser, and Terminal pinned. Right-click its Apps button to change visibility, position or backdrop; pin or unpin apps from their dock menus. Use Ctrl + Space → Desktop → Close focused window if the browser consumes the shortcut. Use Ctrl + Space to launch Files (Folio), Neovim, Yazi, Tmux or System monitor (btop). F3 still opens the app grid. Tmux opens or attaches to the Work session. Use Ctrl + B then D to detach. Sessions live only as long as the container runs.
 
 Open a new Foot terminal for Omarchy’s Bash history, completion, Starship prompt and selected aliases. Personal `~/.bashrc` settings load afterwards. First launch seeds missing Starship, tmux and btop files in `~/.config` without replacing existing ones. The btop palette follows the active theme when opened. It runs without elevated capabilities, so some counters may be unavailable. Neovim uses the standard Arch package without a plugin bootstrap.
 

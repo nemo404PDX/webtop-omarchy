@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Terminal
+Exec=foot
+Icon=omarchy-terminal
+Categories=System;TerminalEmulator;
+Terminal=false
+X-Omarchy-Dock-Click=workspace

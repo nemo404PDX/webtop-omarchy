@@ -8,6 +8,13 @@ mkdir -p ~/.config/qtengine
 if [[ ! -e ~/.config/qtengine/config.json ]]; then
   cp "$OMARCHY_PATH/config/qtengine/config.json" ~/.config/qtengine/
 fi
+# Upgrade only the original Webtop dock defaults. Keep later user pinning
+# and visibility choices intact across subsequent starts.
+config="$HOME/.config/omarchy/shell.json"
+if [[ -f $config ]] && jq -e '.dock.pinned == ["foot","chromium","webtop-themes"] and .dock.visibility == "hidden"' "$config" >/dev/null; then
+  source omarchy-shell-config
+  commit '.dock.pinned = ["folio","omarchy-browser","omarchy-terminal"] | .dock.visibility = "always" | .dock.background = "auto"'
+fi
 name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
 omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
 webtop-init-tools
