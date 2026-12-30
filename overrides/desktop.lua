@@ -57,11 +57,18 @@ o.window("org.omarchy.about", { float = true, center = true, size = { 660, 320 }
 
 -- Match the native Qt applications to Omarchy’s generated palette.
 hl.env("QT_QPA_PLATFORMTHEME", "qtengine")
+hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_DESKTOP", "Hyprland")
+hl.env("XDG_SESSION_TYPE", "wayland")
+hl.on("hyprland.start", function()
+    hl.exec_cmd("webtop-session-portals")
+end)
 
 -- Match the upstream floating preview and media-viewer windows.
 o.window("folio-preview", { float = true })
 o.window("folio-chooser", { float = true, center = true, size = { 875, 600 } })
 o.window("omaview", { float = true, center = true })
+o.window("omacalc", { float = true, center = true })
 
 -- Native workspace modes and their persisted per-workspace selections.
 require("default.hypr.workspace-layouts")
@@ -130,3 +137,9 @@ for _, direction in ipairs({"left", "right", "up", "down"}) do
 end
 o.bind("SUPER + ALT + TAB", "Next window in group", hl.dsp.group.next())
 o.bind("SUPER + ALT + SHIFT + TAB", "Previous window in group", hl.dsp.group.prev())
+
+o.bind("SUPER + SHIFT + Q", "Calculator", "omacalc")
+o.bind("SUPER + SHIFT + W", "Omawrite", "omawrite")
+o.bind("ALT + SHIFT + W", "Omawrite", "omawrite")
+o.bind("SUPER + SHIFT + N", "Editor", "omarchy-launch-editor")
+o.bind("ALT + SHIFT + N", "Editor", "omarchy-launch-editor")

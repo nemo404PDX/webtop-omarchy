@@ -60,8 +60,16 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         test "$served" = "$expected"
         test "$(xdg-mime query default inode/directory)" = folio.desktop
         test "$(xdg-mime query default image/png)" = omaview.desktop
+        test "$(xdg-mime query default application/pdf)" = org.gnome.Papers.desktop
+        test "$(xdg-mime query default text/markdown)" = omawrite.desktop
+        test "$(xdg-mime query default text/plain)" = omarchy-launch-editor.desktop
+        test -s "$HOME/.config/user-dirs.dirs"
+        test -d "$(xdg-user-dir DOCUMENTS)"
+        test -d "$(xdg-user-dir DOWNLOAD)"
+        test -r /usr/lib/qt6/qml/QtQuick/Pdf/qmldir
+        grep -Fqx "org.freedesktop.impl.portal.FileChooser=folio;gtk" /usr/share/xdg-desktop-portal/hyprland-portals.conf
         test -e /usr/lib/qt6/plugins/platformthemes/libqt6engine-plugin.so
-        for app in nvim tmux btop yazi folio omaview starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
+        for app in nvim tmux btop yazi folio omaview papers plain omawrite omacalc pinta starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
           command -v "$app" >/dev/null
         done
         test -s "$HOME/.local/state/omarchy/current/background"
@@ -70,8 +78,8 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         done
         omarchy-theme-bg-switcher --print-rows | grep -F "$(readlink "$HOME/.local/state/omarchy/current/background")" >/dev/null
         btop --version >/dev/null
-        jq -e ".dock.visibility == \"first-app\" and .dock.pinned == [\"folio\",\"omarchy-browser\",\"omarchy-terminal\"]" /opt/omarchy/config/omarchy/shell.json >/dev/null
-        for desktop_id in folio omarchy-browser omarchy-terminal; do
+        jq -e ".dock.visibility == \"first-app\" and .dock.pinned == [\"folio\",\"omarchy-browser\",\"omarchy-terminal\",\"omacalc\",\"omawrite\"]" /opt/omarchy/config/omarchy/shell.json >/dev/null
+        for desktop_id in folio omarchy-browser omarchy-terminal omacalc omawrite; do
           test -r "/usr/share/applications/$desktop_id.desktop"
           test -s "$HOME/.local/share/icons/hicolor/scalable/apps/$desktop_id.svg"
         done

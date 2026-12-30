@@ -13,11 +13,17 @@ fi
 config="$HOME/.config/omarchy/shell.json"
 if [[ -f $config ]] && jq -e '.dock.pinned == ["foot","chromium","webtop-themes"] and .dock.visibility == "hidden"' "$config" >/dev/null; then
   source omarchy-shell-config
-  commit '.dock.pinned = ["folio","omarchy-browser","omarchy-terminal"] | .dock.visibility = "first-app" | .dock.background = "auto"'
+  commit '.dock.pinned = ["folio","omarchy-browser","omarchy-terminal","omacalc","omawrite"] | .dock.visibility = "first-app" | .dock.background = "auto"'
+fi
+# Add the newly installed native default pins only to the previous default set.
+if [[ -f $config ]] && jq -e '.dock.pinned == ["folio","omarchy-browser","omarchy-terminal"]' "$config" >/dev/null; then
+  source omarchy-shell-config
+  commit '.dock.pinned += ["omacalc","omawrite"]'
 fi
 name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
 omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
 webtop-init-tools
+xdg-user-dirs-update
 
 # Leave existing home files and personal bookmarks intact.
 if mountpoint -q /shared; then

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Editor
+Exec=omarchy-launch-editor %F
+Icon=plain
+Categories=Utility;TextEditor;
+Terminal=false
+NoDisplay=true
+MimeType=text/plain;text/x-shellscript;text/x-python;text/x-c;text/x-c++;application/json;application/xml;text/xml;

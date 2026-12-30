@@ -6,7 +6,8 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 
 - Native Quickshell bar, menu, app grid and dock. The dock uses the upstream First app visibility default; only available native pins are present. Browser and Terminal are real stand-in launchers, and legacy Webtop duplicates are hidden from the app grid without removing the tools.
 - Native Omarchy theme palettes, icon templates, still wallpapers, GTK and Qt theming. Theme selection changes the entire theme; wallpaper selection changes only the background.
-- Folio file manager, PNG thumbnails and floating Quick Look, Omaview media viewer, Mac shared directory and clipboard.
+- Folio file manager, PNG thumbnails, floating Quick Look for images and PDFs, Omaview media viewer, Mac shared directory and clipboard. Standard XDG home folders and Folio Open/Save portal work; Chromium actually opened a PNG and saved an identical copy. PDF opens in Papers.
+- Plain editor (via Omarchy launcher), Omawrite (Markdown), Omacalc and Pinta run in the fresh trial; calculator verified 7 + 5 = 12, image and toolbar rendering verified in Pinta. Files, Browser, Terminal, Calculator and Write are pinned by default. Existing customized dock pins are preserved.
 - Native workspace layouts (tiling, floating, scrolling), window swap and resize, scratchpad, group toggle, dock minimize and restore, fullscreen, and searchable shortcut guide. Browser tests verified the layout cycle, scratchpad, grouping, and minimize/dock restore. Screenshots, notification history, Foot, Neovim (standard package), tmux, btop and Yazi are available.
 - Both Mac Option keys forward as Linux Alt in the browser. Browser-reserved and host-reserved shortcuts may still require a Webtop equivalent.
 
@@ -15,8 +16,7 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 | Area | Gap |
 | --- | --- |
 | Window workflow | Floating titlebars (matching Hyprland plugin), more group/workspace shortcuts, Quake console, and remaining native window rules. Basic layout modes and minimize/restore are working. |
-| File integration | Standard home directories, Folio Open/Save portal, PDF Quick Look and document associations. Test actual dialogs, not just MIME defaults. |
-| Daily applications | Papers, Plain, Omawrite, Omacalc, Pinta and their native icons/launchers. |
+| Browser streaming | Reproduce and investigate persistent flicker on browser fullscreen / resizing; verify actual streamed output. |
 | Capture | Omasnap annotation, color picker, OCR and screen recording. |
 | Themes and development | Aether, native Neovim configuration, Lazygit, terminal integration, optional motion wallpapers. |
 
@@ -35,6 +35,6 @@ A fresh project creates a new home volume; the explicit share prevents tests fro
 
 ## Build status
 
-Official pinned Folio, Omaview and QtEngine ARM packages are verified by checksum and signature. The current tested image works. Rolling Arch ARM packages can change ABI: a rebuild with December 30's package metadata succeeds at installation, but the locally cached renderer links to older libhyprgraphics and libdisplay-info SONAMEs. Do not deploy that fresh image with the stale renderer. Rebuild the renderer against a compatible dependency set and verify actual streamed startup before promotion.
+Official pinned Folio, Omaview, QtEngine, Plain, Omawrite, Omacalc and Pinta ARM packages are verified by checksum and signature. The desktop and file workflows have been verified in an isolated trial image. Rolling Arch ARM packages can change ABI: a rebuild with December 30's package metadata succeeds at installation, but the locally cached renderer links to older libhyprgraphics and libdisplay-info SONAMEs. Do not deploy that fresh image with the stale renderer. Rebuild the renderer against a compatible dependency set and verify actual streamed startup before promotion.
 
 See the [main README](../README.md) for the supported workflow and shortcuts.

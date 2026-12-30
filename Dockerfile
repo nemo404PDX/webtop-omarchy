@@ -51,6 +51,7 @@ RUN printf 'Server = %s/$arch/$repo\n' "$OMARCHY_ARCH_MIRROR" > /etc/pacman.d/mi
     pacman -Syyu --needed --noconfirm \
       inotify-tools ttf-jetbrains-mono-nerd qt6-multimedia qt6-multimedia-ffmpeg qt6-imageformats imagemagick libqalculate ripgrep fd \
       xdg-desktop-portal xdg-desktop-portal-gtk gnome-themes-extra ffmpegthumbnailer kcolorscheme kconfig kiconthemes \
+      xdg-user-dirs qt6-webengine papers webp-pixbuf-loader \
       socat neovim tmux btop yazi thunar starship zoxide eza bat fzf bash-completion unzip slurp wtype libnotify inetutils fastfetch && \
     pacman -Scc --noconfirm
 COPY --from=omarchy-source /src/ /opt/omarchy/
