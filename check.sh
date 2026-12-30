@@ -68,7 +68,7 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         done
         omarchy-theme-bg-switcher --print-rows | grep -F "$(readlink "$HOME/.local/state/omarchy/current/background")" >/dev/null
         btop --version >/dev/null
-        jq -e ".dock.visibility == \"always\" and .dock.pinned == [\"folio\",\"omarchy-browser\",\"omarchy-terminal\"]" /opt/omarchy/config/omarchy/shell.json >/dev/null
+        jq -e ".dock.visibility == \"first-app\" and .dock.pinned == [\"folio\",\"omarchy-browser\",\"omarchy-terminal\"]" /opt/omarchy/config/omarchy/shell.json >/dev/null
         for desktop_id in folio omarchy-browser omarchy-terminal; do
           test -r "/usr/share/applications/$desktop_id.desktop"
           test -s "$HOME/.local/share/icons/hicolor/scalable/apps/$desktop_id.svg"
