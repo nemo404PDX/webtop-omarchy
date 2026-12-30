@@ -36,6 +36,11 @@ mv -T "$stage" theme
 rm -rf -- "$stage.old"
 printf '%s\n' "$name" >theme.name
 ln -sfn "$wall" background
+# Follow Omarchy's native GTK mode and icon-set integration. The helpers
+# operate on the container user's settings and theme state only.
+omarchy-theme-set-gnome || echo "GTK theme sync failed" >&2
+omarchy-theme-set-qt || echo "Qt icon theme sync failed" >&2
+omarchy-theme-set-icons || echo "Icon theme sync failed" >&2
 if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
   hyprctl reload >/dev/null
   omarchy-shell -q shell applyTheme "$(base64 -w0 theme/colors.toml)" "$(base64 -w0 theme/shell.toml)" || true

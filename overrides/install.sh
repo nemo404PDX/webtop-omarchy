@@ -7,6 +7,10 @@ install -m644 menu.json /opt/omarchy/default/omarchy/omarchy-menu.jsonc
 install -m644 shell.json /opt/omarchy/config/omarchy/shell.json
 install -m644 /opt/omarchy/default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy.ttf
 install -m644 fonts.conf /etc/fonts/conf.d/48-webtop.conf
+# Only assign defaults for the installed native file manager and media viewer.
+# User-level MIME settings can still override these system defaults.
+install -d /etc/xdg
+{ printf '[Default Applications]\n'; grep -E '=(folio|omaview)\.desktop$' /opt/omarchy/default/applications/mimeapps.list; } > /etc/xdg/mimeapps.list
 install -m644 profile.sh /etc/profile.d/webtop.sh
 install -m755 bin/* /usr/local/bin/
 ln -s /usr/bin/foot /usr/local/bin/xdg-terminal-exec

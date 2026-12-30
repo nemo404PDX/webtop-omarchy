@@ -46,10 +46,10 @@ On Mac keyboards, hold **Fn** if the function keys control hardware. If the brow
 | F3 | Search installed apps |
 | F4 | Preview and select a theme |
 | F5 or Shift + F4 | Choose a wallpaper for this theme |
-| F10 | Open Mac Shared in Thunar |
+| F10 | Open Mac Shared in Folio |
 | Option + Enter | Open Foot |
 
-In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. Webtop includes the official still wallpapers. Video loops, intros and browser recoloring are disabled. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
+In the theme picker, type part of a name and press Enter. Escape cancels. The bar, menus, borders, wallpaper and Foot follow the selection. GTK apps use Omarchy’s native Adwaita light or dark mode. Folio (Files) and Omaview follow the generated QtEngine palette, and app-grid/dock icons use the selected Omarchy icon set. Webtop includes the official still wallpapers. Video loops, intros and browser recoloring are disabled. From a terminal, use `omarchy theme list`, `omarchy theme set "Gruvbox"`, and `omarchy theme current`. The choice persists in the home volume.
 
 ## Wallpapers
 
@@ -93,7 +93,9 @@ Omarchy stores up to 500 clipboard entries in the home volume, including images 
 
 ## Mac file sharing and clipboard
 
-Open the repo’s **shared** folder in Finder with `open ./shared`. In Omarchy press **F10** (Fn + F10 on some Macs) or select **Mac Shared** in the menu or Thunar sidebar. The same directory is mounted at `/shared` and linked as `~/Shared` if that name is available. The Selkies toolbar’s **Files** section uploads and downloads from this directory as well.
+Folio is the native Omarchy file manager. Select an image and press **Space** for Quick Look, or open it in Omaview with Enter/double-click. Folio and Omaview are installed from pinned official ARM64 packages.
+
+Open the repo’s **shared** folder in Finder with `open ./shared`. In Omarchy press **F10** (Fn + F10 on some Macs) or select **Mac Shared** in the menu. The same directory is mounted at `/shared` and linked as `~/Shared` if that name is available. The Selkies toolbar’s **Files** section uploads and downloads from this directory as well.
 
 Changes and deletions affect both sides immediately. The directory lives on the Mac outside the Docker volume and is excluded from Git and the build context. Only place files here that you want desktop applications and anyone with access to the stream to read and modify. To use another directory, set `WEBTOP_SHARE` to a dedicated folder in `.env` and recreate the session after saving your work. Separate Compose profiles should set their own share if isolation matters.
 

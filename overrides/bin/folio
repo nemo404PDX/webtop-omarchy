@@ -1,0 +1,7 @@
+#!/bin/bash
+# Qt Quick's software backend does not implement the thumbnail mask shader.
+# Use the normal OpenGL scene graph for Folio with the existing Mesa llvmpipe
+# environment. The compositor and Quickshell keep their tested software path.
+unset QT_QUICK_BACKEND
+export QSG_RHI_BACKEND=opengl
+exec /usr/bin/folio "$@"

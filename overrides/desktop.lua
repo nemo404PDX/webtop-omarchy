@@ -42,9 +42,17 @@ hl.bind("F8", hl.dsp.exec_cmd("omarchy-capture-screenshot region"))
 hl.bind("F9", hl.dsp.exec_cmd("omarchy-capture-screenshot fullscreen"))
 hl.bind("SHIFT + F8", hl.dsp.exec_cmd("omarchy-capture-screenshot region copy"))
 hl.bind("SHIFT + F9", hl.dsp.exec_cmd("omarchy-capture-screenshot fullscreen copy"))
-hl.bind("F10", hl.dsp.exec_cmd("thunar /shared"))
+hl.bind("F10", hl.dsp.exec_cmd("folio /shared"))
 hl.bind("F5", hl.dsp.exec_cmd("webtop-wallpaper open"))
 hl.bind("SHIFT + F4", hl.dsp.exec_cmd("webtop-wallpaper open"))
 
 -- Open About above the current workspace without retiling its windows.
 hl.window_rule({ match = { class = "org.omarchy.about" }, float = true, center = true, size = { 660, 320 } })
+
+-- Match the native Qt applications to Omarchy’s generated palette.
+hl.env("QT_QPA_PLATFORMTHEME", "qtengine")
+
+-- Match the upstream floating preview and media-viewer windows.
+hl.window_rule({ match = { class = "folio-preview" }, float = true })
+hl.window_rule({ match = { class = "folio-chooser" }, float = true, center = true, size = { 875, 600 } })
+hl.window_rule({ match = { class = "omaview" }, float = true, center = true })

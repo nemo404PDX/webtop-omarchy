@@ -4,6 +4,10 @@ mkdir -p ~/.config/{omarchy/{plugins,themes},foot}
 if [[ ! -e ~/.config/foot/foot.ini ]]; then
   cp "$OMARCHY_PATH/config/foot/foot.ini" ~/.config/foot/
 fi
+mkdir -p ~/.config/qtengine
+if [[ ! -e ~/.config/qtengine/config.json ]]; then
+  cp "$OMARCHY_PATH/config/qtengine/config.json" ~/.config/qtengine/
+fi
 name=$(cat ~/.local/state/omarchy/current/theme.name 2>/dev/null || echo tokyo-night)
 omarchy-theme-set "$name" || omarchy-theme-set tokyo-night
 webtop-init-tools

@@ -39,7 +39,20 @@ docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
         hyprctl binds -j | jq -e "[.[] | select(.modmask == 0) | .key] | contains([\"F5\",\"F6\",\"F7\",\"F8\",\"F9\"])" >/dev/null
         hyprctl layers | grep "namespace: omarchy-bar,"
         test -s "$HOME/.local/state/omarchy/current/theme/shell.toml"
-        for app in nvim tmux btop yazi thunar starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
+        # Check the app-facing GTK settings on the actual desktop bus.
+        export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+        mode=$(omarchy-theme-color --file "$HOME/.local/state/omarchy/current/theme/colors.toml" mode)
+        gtk_theme=Adwaita
+        if [[ $mode == dark ]]; then gtk_theme=Adwaita-dark; fi
+        test "$(gsettings get org.gnome.desktop.interface color-scheme | tr -d "\047")" = "prefer-$mode"
+        test "$(gsettings get org.gnome.desktop.interface gtk-theme | tr -d "\047")" = "$gtk_theme"
+        test -s "$HOME/.local/state/omarchy/current/icons.revision"
+        test -s "$HOME/.local/state/omarchy/current/theme/qtengine.colors"
+        test -s "$HOME/.config/qtengine/config.json"
+        test "$(xdg-mime query default inode/directory)" = folio.desktop
+        test "$(xdg-mime query default image/png)" = omaview.desktop
+        test -e /usr/lib/qt6/plugins/platformthemes/libqt6engine-plugin.so
+        for app in nvim tmux btop yazi folio omaview starship zoxide eza bat fzf grim slurp wtype wl-copy wl-paste notify-send omarchy-capture-screenshot; do
           command -v "$app" >/dev/null
         done
         test -s "$HOME/.local/state/omarchy/current/background"
