@@ -6,7 +6,7 @@ Run [Omarchy’s desktop shell](https://github.com/omacom/omarchy/tree/v4.6.1/sh
 
 *To get this look, choose **Last Horizon** with F4, then **Eyes Wide** with Shift + F4.*
 
-[Quick start](#quick-start) · [Shortcuts](#keyboard) · [Mac file sharing](#mac-file-sharing-and-clipboard) · [What stays local](#what-stays-local) · [Build details](#upstream-and-overrides)
+[Quick start](#quick-start) · [Shortcuts](#keyboard) · [Mac file sharing](#mac-file-sharing-and-clipboard) · [What stays local](#what-stays-local) · [Build details](#upstream-and-overrides) · [Desktop parity](docs/PARITY.md)
 
 ## Quick start
 
