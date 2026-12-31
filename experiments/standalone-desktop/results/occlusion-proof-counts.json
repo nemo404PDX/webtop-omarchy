@@ -1,0 +1,14 @@
+{
+  "counts": {
+    "WEBTOP_READBACK known=0 age=0 partial=0": 2,
+    "WEBTOP_READBACK known=1 age=2 partial=0": 48,
+    "WEBTOP_READBACK_VERIFY age=2 partial=0 match=1": 6,
+    "WEBTOP_READBACK known=1 age=2 partial=1": 447,
+    "WEBTOP_READBACK_VERIFY age=2 partial=1 match=1": 447
+  },
+  "state": {
+    "normal_simplify_allowed": 563
+  },
+  "partial_count": 447,
+  "mismatches": 0
+}

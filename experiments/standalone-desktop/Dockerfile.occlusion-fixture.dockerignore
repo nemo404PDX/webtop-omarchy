@@ -1,0 +1,7 @@
+*
+!experiments/
+experiments/*
+!experiments/standalone-desktop/
+experiments/standalone-desktop/*
+!experiments/standalone-desktop/readback-slots.c
+!experiments/standalone-desktop/occlusion-scene.c

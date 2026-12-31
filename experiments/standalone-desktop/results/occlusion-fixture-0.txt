@@ -1,0 +1,5 @@
+initial-overlap exact=11200 translucent=1400 synthetic_hash=707ae6d212590377 padding=unchanged
+changed-under-opaque-and-transparent exact=11200 translucent=1400 synthetic_hash=671f496e5064be93 padding=unchanged
+moved-overlay-uncovered-content exact=12600 translucent=0 synthetic_hash=9ac11af6881fd4db padding=unchanged
+removed-overlay exact=12600 translucent=0 synthetic_hash=0f8d8a238256919b padding=unchanged
+PASS: opaque overlap, transparent hole, translucent blend, moved/removed overlay

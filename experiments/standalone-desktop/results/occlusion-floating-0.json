@@ -1,0 +1,64 @@
+{
+  "label": "occlusion-floating-0",
+  "layout": "floating",
+  "rate": 40,
+  "windowSize": [
+    850,
+    500
+  ],
+  "video": {
+    "width": 1728,
+    "height": 1046,
+    "ready": 4,
+    "visible": 1728
+  },
+  "monitor": "[1728,1046,30.00000]",
+  "idle": {
+    "seconds": 10.118389458,
+    "containerCPUPercent": 19.110511687916492,
+    "processCPUPercent": {
+      "selkies": 10.3,
+      "Hyprland": 7.4,
+      "pulseaudio": 0.7,
+      "qs": 0.1,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0,
+      "s6-ipcserverd": 0
+    },
+    "frameCallbacks": 0,
+    "framesPerSecond": 0,
+    "p95FrameGapMs": null,
+    "scene": {}
+  },
+  "active": {
+    "seconds": 12.121243082999998,
+    "containerCPUPercent": 185.36956850170617,
+    "processCPUPercent": {
+      "Hyprland": 171.9,
+      "selkies": 9.7,
+      "foot": 0.7,
+      "wo-scroll-bench": 0.6,
+      "pulseaudio": 0.4,
+      "qs": 0.1,
+      "s6-svscan": 0,
+      "s6-supervise": 0
+    },
+    "frameCallbacks": 365,
+    "framesPerSecond": 30.112423082407386,
+    "p95FrameGapMs": 66.59999999999854,
+    "scene": {
+      "normal_bypass_state": {
+        "calls": 370,
+        "wall_ms_mean": 0,
+        "wall_ms_p95": 0,
+        "cpu_ms_mean": 0,
+        "total_cpu_core_seconds": 0,
+        "damage_pixels_mean": 0,
+        "damage_rects_mean": 0,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      }
+    }
+  }
+}

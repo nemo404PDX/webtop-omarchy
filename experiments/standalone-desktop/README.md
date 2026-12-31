@@ -157,3 +157,31 @@ All samples use disposable real Chrome sessions, the same 1728×1046 at 30 Hz, 3
 A source review exposed a specific cause: the pinned Hyprland revision `5c9377c15f85c50648f35ca5a213754f95b93ca0` sets `m_renderData.noSimplify = true` in `CScreenshareFrame::renderMonitor()`, and `CRenderPass::render()` then bypasses occlusion simplification. The renderer initializes the flag false but no normal-render reset was found. The independent state-only trial recorded 15 normal passes with simplification allowed at initialization, then 451 with the state bypass enabled. **All 368 normal passes within the active scrolling sample bypassed simplification because of the leaked flag, not because of an element that legitimately requests bypass.** This is consistent with the background/overlay repeatedly receiving the window's entire damage region. The next candidate is resetting only this capture-specific state at the appropriate render boundary while preserving the capture bypass and legitimate blur/transformation exceptions. It needs independent full-scene reference comparisons as well as the existing capture oracle. No production change has been made.
 
 Reproduce with `docker build -f experiments/standalone-desktop/Dockerfile.scene -t wo-selkies-scene:profile .`, the disposable Compose setup and `compose.scene-profile.yaml`. Set `WEBTOP_SCENE_TIMING=stage`, `element`, or `state`; sample with `WEBTOP_SCENE_PROFILE=1 node benchmarks/browser-stream.mjs wo-TRIAL PORT LABEL floating 40` (repeat tiled). For stage/element aggregate samples also set `WEBTOP_GL_PROFILE=1` for the longer settled idle/GL sample. Earlier unclassified element results used the same timer before surface-role classification was added; classified results are reproducible with the current source. Raw results are in [results](results/).
+
+## Restore scene occlusion after monitor capture
+
+`Dockerfile.occlusion` restores only the capture-specific `noSimplify` flag to false at the beginning of **normal** rendering. Monitor capture still sets the flag for its own pass, and legitimate element-driven no-simplification decisions remain unchanged. This fixes the persistent state leak identified above without disabling transparency, wallpaper, blur, shadows or other theme settings.
+
+Independent `Dockerfile.occlusion-fixture` tests captured four synthetic overlapping-layer scenes with the flag off and on: opaque overlap, a transparent hole plus a translucent stripe, lower-layer update, moving the overlay, and removing it. In each scene all 12,600 synthetic-region pixels were checked (including 1,400 translucent pixels in each of the first two scenes, validated against the reference synthetic hash), and every capture preserved padded SHM row bytes. All four region hashes were identical between the original and corrected paths. The baseline fixture observed 7 normal passes stuck in the state bypass; the corrected fixture observed 23 normal passes with simplification allowed and no state bypass. This verifies scene output independently of the capture-only partial-copy oracle.
+
+Real browser proof: 447/447 partial-copy byte comparisons matched; 563/563 sampled normal passes allowed simplification, with no state bypass. Real keyboard and pointer input, Folio, moving a floating window, fullscreen/restore, workspace switching and wallpaper update passed. Wallpaper changed 2,223 of 2,560 decoded sample pixels; settled sample had zero callbacks. The tests do not establish actual installed macOS PWA reconnect/resize behavior or all compositor effects.
+
+Matched same-binary A/B timing uses 1728×1046 at 30 Hz, 3 Mesa workers, H.264 CRF 25 (Peak 4000), PaintOver CRF 18, 40-line/sec scrolling, no full-reference comparisons or timing barriers. State counters are enabled on both sides. CPU percentages refer to one core; callbacks may include repeated frames.
+
+| Workload | State restoration | Active CPU | Active callbacks/s | p95 gap |
+| --- | --- | ---: | ---: | ---: |
+| Floating, 850×500 | Off | 185.37% | 30.11 | 66.60 ms |
+| Floating, 850×500 | On | 176.05% | 30.28 | 66.57 ms |
+| Tiled, 1708×1000 | Off | 278.92% | 19.77 | 83.30 ms |
+| Tiled, 1708×1000 | On | 277.18% | 21.95 | 66.70 ms |
+
+The floating workload used 5.0% less active CPU at the same decoded callback rate. The tiled workload delivered 11.0% more callbacks/s at essentially unchanged CPU, with p95 gap about 16.6 ms lower. These are single matched samples, not universal throughput guarantees. State logging verified that all active ordinary passes in the off runs bypassed simplification, while the on runs allowed simplification. The production backend and Docker Hub release are unchanged.
+
+Reproduce:
+
+```sh
+docker build -f experiments/standalone-desktop/Dockerfile.occlusion -t wo-selkies-occlusion:verify .
+docker build -f experiments/standalone-desktop/Dockerfile.occlusion-fixture -t wo-occlusion-fixture:verify .
+```
+
+Use a disposable trial project, `WEBTOP_RESTORE_OCCLUSION=0` or `1`, and `WEBTOP_SCENE_TIMING=state`. With the fixture image and no browser capture client, run `webtop-occlusion-scene` as the desktop user on its actual Wayland socket, as for the rotating-buffer fixture above. Compare the synthetic-only output across both flag settings. For browser performance add `compose.occlusion-benchmark.yaml` and run `WEBTOP_SCENE_PROFILE=1 node benchmarks/browser-stream.mjs wo-TRIAL PORT LABEL floating 40` (repeat tiled); correctness uses the default capture oracle instead. Raw measurements and fixture outputs are in [results](results/).

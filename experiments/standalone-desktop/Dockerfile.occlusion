@@ -1,0 +1,14 @@
+# Restore normal occlusion, retaining the optional diagnostic state trace.
+ARG COMPILER_IMAGE=wo-allocator-compiler:baseline
+ARG TRIAL_IMAGE=wo-selkies-scene:profile-state
+FROM ${COMPILER_IMAGE} AS build
+COPY experiments/render-profile/apply-monitor.py experiments/standalone-desktop/apply-capture-cache.py experiments/standalone-desktop/apply-capture-damage.py experiments/standalone-desktop/apply-partial-readback.py experiments/standalone-desktop/apply-skip-headless-readback.py experiments/standalone-desktop/apply-skip-headless-blit.py /tmp/
+RUN python /tmp/apply-monitor.py && python /tmp/apply-capture-cache.py && python /tmp/apply-capture-damage.py && python /tmp/apply-partial-readback.py && python /tmp/apply-skip-headless-readback.py && python /tmp/apply-skip-headless-blit.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-blit
+COPY experiments/standalone-desktop/SceneProfile.hpp experiments/standalone-desktop/apply-scene-profile.py /tmp/
+RUN python /tmp/apply-scene-profile.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-scene
+COPY experiments/standalone-desktop/apply-restore-occlusion.py /tmp/
+RUN python /tmp/apply-restore-occlusion.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-occlusion
+FROM ${TRIAL_IMAGE}
+COPY --from=build /tmp/Hyprland-occlusion /opt/sw/bin/Hyprland
+ENV WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=1 WEBTOP_SKIP_UNUSED_HEADLESS_READBACK=1 WEBTOP_VERIFY_CAPTURE_DAMAGE=1 PIXELFLUX_HOST_SHM_DAMAGE=1
+ENV WEBTOP_RESTORE_OCCLUSION=1
