@@ -79,3 +79,6 @@ COPY --from=stills /usr/share/licenses/omarchy-themes-backgrounds/ /usr/share/li
 ENV WEBTOP_SESSION=omarchy OMARCHY_PATH=/opt/omarchy SELKIES_WEB_ROOT=/usr/share/selkies/web
 COPY overrides/ /opt/webtop/overrides/
 RUN bash /opt/webtop/overrides/install-native-apps.sh && bash /opt/webtop/overrides/install.sh
+
+# Keep third-party license notices with the published image.
+COPY licenses/upstream/ /usr/share/licenses/webtop-omarchy-upstream/

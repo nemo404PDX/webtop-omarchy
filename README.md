@@ -10,18 +10,22 @@ Run [Omarchy’s desktop shell](https://github.com/omacom/omarchy/tree/v4.6.1/sh
 
 ## Quick start
 
-You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and at least 25 GiB of free disk space. Run the setup script from the repository root.
+You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and at least 25 GiB of free disk space. For the prebuilt ARM64 CPU release, clone the repository and start it without a local compilation:
 
 ```sh
-sh setup.sh
+git clone https://github.com/nemo404PDX/webtop-omarchy.git
+cd webtop-omarchy
+sh release.sh
 ```
 
-1. Check the certificate name and fingerprint printed by the script. If you approve, it adds the project’s local HTTPS root to your macOS login Keychain. Repeat runs reuse the certificate.
-2. Let Docker build Hyprland and start the desktop. The first optimized build compiles the compositor from source and can take considerably longer than a cached rebuild. No Homebrew packages are required.
-3. Open [https://127.0.0.1:3001/](https://127.0.0.1:3001/) or [https://localhost:3001/](https://localhost:3001/). For a window without tabs, use Chrome’s **Install** option. Keep using the same address so Chrome recognizes the installed app.
-4. Run `sh check.sh` to verify HTTPS, Hyprland, the shell, the active theme and the shared folder.
+The [versioned release](docs/releases/0.1.0-arm64.md) uses `nemo404pdx/webtop-omarchy:0.1.0-arm64`. Source builds remain available via `sh setup.sh` (below).
 
-If a browser remembers an earlier certificate warning, restart it. In Firefox, check that automatic trust of third-party OS roots is enabled in Privacy & Security. For a quicker first run using the lightweight Sway desktop, run `WEBTOP_SESSION=sway sh setup.sh`.
+1. Check the certificate name and fingerprint printed by the script. If you approve, it adds the project’s local HTTPS root to your macOS login Keychain. Repeat runs reuse the certificate.
+2. Let Docker pull the prebuilt image and start the desktop; the first download can take a while. No local Hyprland compilation or Homebrew packages are required.
+3. Open [https://127.0.0.1:3001/](https://127.0.0.1:3001/) or [https://localhost:3001/](https://localhost:3001/). For a window without tabs, use Chrome’s **Install** option. Keep using the same address so Chrome recognizes the installed app.
+4. Run `sh release.sh check` to verify HTTPS, Hyprland, the shell, the active theme and the shared folder. Stop with `sh release.sh stop`; the home volume remains.
+
+If a browser remembers an earlier certificate warning, restart it. In Firefox, check that automatic trust of third-party OS roots is enabled in Privacy & Security. For local source development, run `sh setup.sh` instead; it builds Omarchy and can take considerably longer. For the lightweight Sway source session, run `WEBTOP_SESSION=sway sh setup.sh`. Switching between release and source in the same checkout replaces the desktop container; save your work first. The home volume and shared folder remain.
 
 > [!WARNING]
 > Keep the service on loopback. Anyone who can reach it can control the desktop without a password. The bundled Wayland Chromium launcher disables the browser sandbox and uses basic password storage. Avoid sensitive logins and untrusted sites.

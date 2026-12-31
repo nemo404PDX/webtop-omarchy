@@ -1,0 +1,6 @@
+# Use with compose.yaml; never fall back to a local source build.
+services:
+  desktop:
+    build: !reset null
+    image: ${WEBTOP_IMAGE:-nemo404pdx/webtop-omarchy:0.1.0-arm64}
+    platform: linux/arm64
