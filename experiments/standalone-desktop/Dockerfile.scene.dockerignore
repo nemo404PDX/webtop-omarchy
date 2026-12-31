@@ -1,0 +1,15 @@
+*
+!experiments/
+experiments/*
+!experiments/render-profile/
+!experiments/standalone-desktop/
+experiments/render-profile/*
+experiments/standalone-desktop/*
+!experiments/render-profile/apply-monitor.py
+!experiments/standalone-desktop/apply-capture-cache.py
+!experiments/standalone-desktop/apply-capture-damage.py
+!experiments/standalone-desktop/apply-partial-readback.py
+!experiments/standalone-desktop/apply-skip-headless-readback.py
+!experiments/standalone-desktop/apply-skip-headless-blit.py
+!experiments/standalone-desktop/SceneProfile.hpp
+!experiments/standalone-desktop/apply-scene-profile.py

@@ -1,0 +1,152 @@
+{
+  "label": "scene-classified-tiled",
+  "layout": "tiled",
+  "rate": 40,
+  "windowSize": [
+    1708,
+    1000
+  ],
+  "video": {
+    "width": 1728,
+    "height": 1046,
+    "ready": 4,
+    "visible": 1728
+  },
+  "monitor": "[1728,1046,30.00000]",
+  "idle": {
+    "seconds": 10.119621583000002,
+    "containerCPUPercent": 19.4643246671292,
+    "processCPUPercent": {
+      "selkies": 10.5,
+      "Hyprland": 7.5,
+      "pulseaudio": 0.8,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0,
+      "s6-ipcserverd": 0,
+      "bash": 0
+    },
+    "frameCallbacks": 0,
+    "framesPerSecond": 0,
+    "p95FrameGapMs": null,
+    "scene": {}
+  },
+  "active": {
+    "seconds": 12.118248583,
+    "containerCPUPercent": 268.9364620372551,
+    "processCPUPercent": {
+      "Hyprland": 254.1,
+      "selkies": 11.3,
+      "foot": 0.7,
+      "wo-scroll-bench": 0.5,
+      "pulseaudio": 0.3,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0
+    },
+    "frameCallbacks": 237,
+    "framesPerSecond": 19.557281596985376,
+    "p95FrameGapMs": 83.33799999999974,
+    "scene": {
+      "surface_layer_background": {
+        "calls": 255,
+        "wall_ms_mean": 8.948,
+        "wall_ms_p95": 12.894,
+        "cpu_ms_mean": 23.782,
+        "total_cpu_core_seconds": 6.064,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "CShadowPassElement": {
+        "calls": 255,
+        "wall_ms_mean": 0.004,
+        "wall_ms_p95": 0.005,
+        "cpu_ms_mean": 0.005,
+        "total_cpu_core_seconds": 0.001,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "surface_window_main": {
+        "calls": 254,
+        "wall_ms_mean": 8.733,
+        "wall_ms_p95": 12.372,
+        "cpu_ms_mean": 23.682,
+        "total_cpu_core_seconds": 6.015,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "CBorderPassElement": {
+        "calls": 254,
+        "wall_ms_mean": 0.414,
+        "wall_ms_p95": 0.816,
+        "cpu_ms_mean": 0.809,
+        "total_cpu_core_seconds": 0.205,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "CInnerGlowPassElement": {
+        "calls": 254,
+        "wall_ms_mean": 0.003,
+        "wall_ms_p95": 0.004,
+        "cpu_ms_mean": 0.004,
+        "total_cpu_core_seconds": 0.001,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "surface_layer_top": {
+        "calls": 508,
+        "wall_ms_mean": 0.973,
+        "wall_ms_p95": 2.476,
+        "cpu_ms_mean": 2.476,
+        "total_cpu_core_seconds": 1.258,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "surface_layer_overlay": {
+        "calls": 254,
+        "wall_ms_mean": 3.163,
+        "wall_ms_p95": 5.678,
+        "cpu_ms_mean": 8.081,
+        "total_cpu_core_seconds": 2.053,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "CTexPassElement": {
+        "calls": 254,
+        "wall_ms_mean": 0.151,
+        "wall_ms_p95": 0.459,
+        "cpu_ms_mean": 0.087,
+        "total_cpu_core_seconds": 0.022,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      },
+      "CClearPassElement": {
+        "calls": 254,
+        "wall_ms_mean": 4.814,
+        "wall_ms_p95": 7.564,
+        "cpu_ms_mean": 10.859,
+        "total_cpu_core_seconds": 2.758,
+        "damage_pixels_mean": 1708000,
+        "damage_rects_mean": 1,
+        "live_blur_calls": 0,
+        "pre_blur_calls": 0
+      }
+    }
+  }
+}

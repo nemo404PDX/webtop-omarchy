@@ -14,6 +14,7 @@ let ws;
 const workload='/tmp/wo-scroll-bench-'+process.pid+'.sh';
 const run=arg=>execFileSync('docker',['compose','-p',project,'exec','-T','-u','1000','desktop','bash','-lc','source /etc/profile.d/webtop.sh; export XDG_RUNTIME_DIR=/config/.XDG; export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance") WAYLAND_DISPLAY=$(hyprctl instances -j | jq -r ".[0].wl_socket"); '+arg],{encoding:'utf8'}).trim();
 const profileGL=process.env.WEBTOP_GL_PROFILE==='1';
+const profileScene=process.env.WEBTOP_SCENE_PROFILE==='1';
 const guestClock=()=>run("python3 -c 'import time; print(time.monotonic_ns())'");
 const glSummary=(from,to)=>JSON.parse(run(`python3 - ${from} ${to} <<'PYTHON'
 import csv, json, sys, statistics
@@ -31,6 +32,28 @@ result={}
 for key, rows in groups.items():
     wall=sorted(x[0] for x in rows); cpu=[x[1] for x in rows]
     result[key]={'calls':len(rows),'wall_ms_mean':round(statistics.mean(wall)/1000,3),'wall_ms_p95':round(wall[int(.95*(len(wall)-1))]/1000,3),'cpu_ms_mean':round(statistics.mean(cpu)/1000,3),'total_cpu_core_seconds':round(sum(cpu)/1e6,3)}
+print(json.dumps(result))
+PYTHON`));
+const sceneSummary=(from,to)=>JSON.parse(run(`python3 - ${from} ${to} <<'PYTHON'
+import csv, json, sys, statistics
+lo, hi=map(int,sys.argv[1:]); groups={}
+try:
+    f=open('/tmp/webtop-scene-profile.csv')
+except FileNotFoundError:
+    print('{}'); sys.exit(0)
+with f:
+    for row in csv.DictReader(f):
+        try:
+            ts=int(row['start_ns']); wall=float(row['wall_us']); cpu=float(row['process_cpu_us'])
+            pixels=int(row['pixels']); rects=int(row['rects']); live=int(row['live_blur']); pre=int(row['pre_blur'])
+        except (TypeError, ValueError): continue
+        if not lo <= ts or ts+wall*1000 > hi: continue
+        key=row['event']
+        groups.setdefault(key,[]).append((wall,cpu,pixels,rects,live,pre))
+result={}
+for key, rows in groups.items():
+    wall=sorted(x[0] for x in rows); cpu=[x[1] for x in rows]
+    result[key]={'calls':len(rows),'wall_ms_mean':round(statistics.mean(wall)/1000,3),'wall_ms_p95':round(wall[int(.95*(len(wall)-1))]/1000,3),'cpu_ms_mean':round(statistics.mean(cpu)/1000,3),'total_cpu_core_seconds':round(sum(cpu)/1e6,3),'damage_pixels_mean':round(statistics.mean(x[2] for x in rows)),'damage_rects_mean':round(statistics.mean(x[3] for x in rows),2),'live_blur_calls':sum(x[4] for x in rows),'pre_blur_calls':sum(x[5] for x in rows)}
 print(json.dumps(result))
 PYTHON`));
 const snapshot=()=>JSON.parse(run(`python3 - <<'PYTHON'
@@ -77,7 +100,7 @@ chmod 700 ${workload}`);
  run('hyprctl dispatch "hl.dsp.focus({workspace=9})" >/dev/null');await sleep(2500);
  const video=await evaluate('(()=>{let v=document.querySelector("#videoStream");return {width:v?.videoWidth,height:v?.videoHeight,ready:v?.readyState,visible:v?.getBoundingClientRect().width}})()');if(video.width!==1728||video.height!==1046)throw Error('Unexpected stream '+JSON.stringify(video));
  await evaluate('(()=>{let v=document.querySelector("#videoStream");window.benchFrames=[];let f=(now,m)=>{window.benchFrames.push([now,m.presentedFrames]);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);return true})()');
- const sample=async(ms)=>{await evaluate('window.benchFrames=[]');let start=profileGL?guestClock():null,before=snapshot(),t=performance.now();await sleep(ms);let after=snapshot(),elapsed=(performance.now()-t)/1000,stop=profileGL?guestClock():null;let list=await evaluate('window.benchFrames');let gaps=list.slice(1).map((v,i)=>v[0]-list[i][0]).sort((a,b)=>a-b);return {seconds:elapsed,containerCPUPercent:(after.usage-before.usage)/elapsed/10000,processCPUPercent:processCPU(before,after,elapsed),frameCallbacks:list.length,framesPerSecond:list.length/elapsed,p95FrameGapMs:gaps.length?gaps[Math.floor((gaps.length-1)*.95)]:null,...(profileGL?{gl:glSummary(start,stop)}:{})}};
+ const sample=async(ms)=>{await evaluate('window.benchFrames=[]');let start=(profileGL||profileScene)?guestClock():null,before=snapshot(),t=performance.now();await sleep(ms);let after=snapshot(),elapsed=(performance.now()-t)/1000,stop=(profileGL||profileScene)?guestClock():null;let list=await evaluate('window.benchFrames');let gaps=list.slice(1).map((v,i)=>v[0]-list[i][0]).sort((a,b)=>a-b);return {seconds:elapsed,containerCPUPercent:(after.usage-before.usage)/elapsed/10000,processCPUPercent:processCPU(before,after,elapsed),frameCallbacks:list.length,framesPerSecond:list.length/elapsed,p95FrameGapMs:gaps.length?gaps[Math.floor((gaps.length-1)*.95)]:null,...(profileGL?{gl:glSummary(start,stop)}:{}),...(profileScene?{scene:sceneSummary(start,stop)}:{})}};
  if(profileGL)await sleep(15000);
  const idle=await sample(profileGL?20000:10000);
  // Controlled scroll: 20 lines per second with fixed payload; same Foot workload on both images.

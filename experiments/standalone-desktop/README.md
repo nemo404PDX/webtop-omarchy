@@ -138,3 +138,22 @@ docker build -f experiments/standalone-desktop/Dockerfile.slots --build-arg TRIA
 ```
 
 Use the disposable Compose setup above. For a correctness run set `WEBTOP_TRACE_HEADLESS_BLIT=1` and retain the default oracle; for timing add `compose.blit-benchmark.yaml` with `WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=0` and then `1`. Run the same floating and tiled benchmarks with the same settings. The next useful target is the actual scene rendering cost: profile the pass and software raster work before making another graphics-path change.
+
+## Scene raster profile
+
+`Dockerfile.scene` builds a diagnostic version of the final-draw trial. `WEBTOP_SCENE_TIMING=stage` brackets normal render passes and mirror draws with GLES completion barriers; `element` brackets individual scene elements and classifies surfaces by window/layer role (never names, titles or contents). Elapsed process CPU includes Mesa worker threads. These barriers deliberately alter execution scheduling, so the figures describe timed work and are **not** an optimization benchmark. Direct work before the capture render pass is not accounted for by `capture_scene`. Damage area in element logs is the pass's supplied damage, not necessarily the pixels actually shaded. `state` records the normal simplification bypass reasons without adding synchronization barriers.
+
+All samples use disposable real Chrome sessions, the same 1728×1046 at 30 Hz, 3 Mesa workers and H.264 CRF 25 stream. Stage-mode floating scrolling consumed 15.807 CPU-core seconds in the normal pass versus 1.729 in mirror refresh over 12 seconds; tiled scrolling was 19.340 versus 4.207. In the first element-mode runs, surface draws represented 87.7% (floating) and 84.1% (tiled) of instrumented element CPU; blur was not active and shadows/decorations were comparatively small. Subsequent classified runs separated the dominant surfaces:
+
+| Timed element | Floating CPU-core seconds | Tiled CPU-core seconds |
+| --- | ---: | ---: |
+| Background layer (wallpaper) | 8.760 | 6.064 |
+| Overlay layer | 3.005 | 2.053 |
+| App window main surface | 2.256 | 6.015 |
+| Clear | 1.030 | 2.758 |
+| Floating titlebar | 0.832 | — |
+| Top layer surfaces | 0.004 | 1.258 |
+
+A source review exposed a specific cause: the pinned Hyprland revision `5c9377c15f85c50648f35ca5a213754f95b93ca0` sets `m_renderData.noSimplify = true` in `CScreenshareFrame::renderMonitor()`, and `CRenderPass::render()` then bypasses occlusion simplification. The renderer initializes the flag false but no normal-render reset was found. The independent state-only trial recorded 15 normal passes with simplification allowed at initialization, then 451 with the state bypass enabled. **All 368 normal passes within the active scrolling sample bypassed simplification because of the leaked flag, not because of an element that legitimately requests bypass.** This is consistent with the background/overlay repeatedly receiving the window's entire damage region. The next candidate is resetting only this capture-specific state at the appropriate render boundary while preserving the capture bypass and legitimate blur/transformation exceptions. It needs independent full-scene reference comparisons as well as the existing capture oracle. No production change has been made.
+
+Reproduce with `docker build -f experiments/standalone-desktop/Dockerfile.scene -t wo-selkies-scene:profile .`, the disposable Compose setup and `compose.scene-profile.yaml`. Set `WEBTOP_SCENE_TIMING=stage`, `element`, or `state`; sample with `WEBTOP_SCENE_PROFILE=1 node benchmarks/browser-stream.mjs wo-TRIAL PORT LABEL floating 40` (repeat tiled). For stage/element aggregate samples also set `WEBTOP_GL_PROFILE=1` for the longer settled idle/GL sample. Earlier unclassified element results used the same timer before surface-role classification was added; classified results are reproducible with the current source. Raw results are in [results](results/).

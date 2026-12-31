@@ -1,0 +1,10 @@
+# Disposable wo-* projects only; timing barriers distort performance.
+services:
+  desktop:
+    environment:
+      PIXELFLUX_HOST_SHM_DAMAGE: '1'
+      WEBTOP_PARTIAL_READBACK: '1'
+      WEBTOP_VERIFY_CAPTURE_DAMAGE: '0'
+      WEBTOP_SKIP_UNUSED_HEADLESS_READBACK: '1'
+      WEBTOP_SKIP_UNUSED_HEADLESS_BLIT: '1'
+      WEBTOP_SCENE_TIMING: ${WEBTOP_SCENE_TIMING:-stage}
