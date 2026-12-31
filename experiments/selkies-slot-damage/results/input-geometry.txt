@@ -1,0 +1,7 @@
+Option/Alt + Enter opened Foot
+Browser typing reached the real shell
+Floating window moved on decoded desktop: 1394 changed sample pixels
+Fullscreen and restore reached decoded desktop: 1962 / 1948 changed sample pixels
+F10 opened native Folio
+Workspace shortcut forwarded
+PASS: real Chrome keyboard and pointer input

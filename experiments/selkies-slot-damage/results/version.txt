@@ -1,0 +1,2 @@
+selkies 2.3.0 (pixelflux 2.3.0 (software h264=x264,vp8=libvpx,vp9=libvpx,av1=svt-av1,h265=x265), pcmflux 2.3.0)
+web client: embedded (2038 files)

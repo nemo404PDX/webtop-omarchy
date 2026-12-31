@@ -5,5 +5,7 @@ COPY selkies sha256.txt /tmp/webtop-selkies/
 RUN cd /tmp/webtop-selkies && sha256sum -c sha256.txt && \
     install -m755 selkies /opt/selkies/bin/selkies && rm -rf /tmp/webtop-selkies && \
     /opt/selkies/bin/selkies --version | grep -F 'selkies 2.3.0 (pixelflux 2.3.0' && \
-    ! ldd /opt/selkies/bin/selkies | grep -F 'not found'
+    ldd -r /opt/selkies/bin/selkies > /tmp/webtop-selkies-linkage.txt 2>&1 && \
+    ! grep -E 'not found|undefined symbol' /tmp/webtop-selkies-linkage.txt && \
+    rm /tmp/webtop-selkies-linkage.txt
 ENV PIXELFLUX_HOST_SHM_DAMAGE=1 WEBTOP_PARTIAL_READBACK=1 WEBTOP_STRIDED_READBACK=1 WEBTOP_VERIFY_CAPTURE_DAMAGE=1

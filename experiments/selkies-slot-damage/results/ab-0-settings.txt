@@ -1,0 +1,2 @@
+desktop-1  | [Wayland] Stream settings active -> Res: 1920x1080 | FPS: 60.0 | Stripes: 1 | Mode: H264 (x264) | CRF: 25 (Peak 4000) | PaintOver CRF: 18 (Burst: 5f) | Colorspace: I420 (Limited Range) | Damage Thresh: 10f | Damage Dur: 20f
+desktop-1  | [Wayland] Stream settings active -> Res: 1728x1046 | FPS: 60.0 | Stripes: 1 | Mode: H264 (x264) | CRF: 25 (Peak 4000) | PaintOver CRF: 18 (Burst: 5f) | Colorspace: I420 (Limited Range) | Damage Thresh: 10f | Damage Dur: 20f

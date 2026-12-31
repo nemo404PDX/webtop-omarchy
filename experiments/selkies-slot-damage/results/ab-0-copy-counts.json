@@ -1,0 +1,7 @@
+{
+  "counts": {
+    "WEBTOP_READBACK known=0 age=0 partial=0": 4,
+    "WEBTOP_READBACK known=1 age=2 partial=0": 443
+  },
+  "median_copied_area_fraction": 1.0
+}

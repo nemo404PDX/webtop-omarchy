@@ -1,0 +1,89 @@
+{
+  "label": "selkies-repeat-1",
+  "layout": "floating",
+  "rate": 40,
+  "windowSize": [
+    850,
+    500
+  ],
+  "video": {
+    "width": 1728,
+    "height": 1046,
+    "ready": 4,
+    "visible": 1728
+  },
+  "monitor": "[1728,1046,30.00000]",
+  "idle": {
+    "seconds": 20.139805625,
+    "containerCPUPercent": 5.522322413178702,
+    "processCPUPercent": {
+      "selkies": 2.7,
+      "pulseaudio": 1.6,
+      "Hyprland": 0.8,
+      "qs": 0,
+      "python3": 0,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0
+    },
+    "frameCallbacks": 1,
+    "framesPerSecond": 0.049652912178987325,
+    "p95FrameGapMs": null,
+    "gl": {
+      "flush": {
+        "calls": 1,
+        "wall_ms_mean": 0.008,
+        "wall_ms_p95": 0.008,
+        "cpu_ms_mean": 0.007,
+        "total_cpu_core_seconds": 0
+      },
+      "readpixels_1728x1046": {
+        "calls": 2,
+        "wall_ms_mean": 17.108,
+        "wall_ms_p95": 15.812,
+        "cpu_ms_mean": 41.766,
+        "total_cpu_core_seconds": 0.084
+      }
+    }
+  },
+  "active": {
+    "seconds": 12.107857624999998,
+    "containerCPUPercent": 201.40233520461476,
+    "processCPUPercent": {
+      "Hyprland": 187.7,
+      "selkies": 10,
+      "foot": 0.6,
+      "wo-scroll-bench": 0.6,
+      "pulseaudio": 0.5,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0
+    },
+    "frameCallbacks": 372,
+    "framesPerSecond": 30.723849876786115,
+    "p95FrameGapMs": 50,
+    "gl": {
+      "flush": {
+        "calls": 370,
+        "wall_ms_mean": 0.021,
+        "wall_ms_p95": 0.007,
+        "cpu_ms_mean": 0.036,
+        "total_cpu_core_seconds": 0.013
+      },
+      "readpixels_1728x1046": {
+        "calls": 370,
+        "wall_ms_mean": 3.743,
+        "wall_ms_p95": 5.075,
+        "cpu_ms_mean": 9.741,
+        "total_cpu_core_seconds": 3.604
+      },
+      "readpixels_854x504": {
+        "calls": 370,
+        "wall_ms_mean": 3.148,
+        "wall_ms_p95": 3.732,
+        "cpu_ms_mean": 8.661,
+        "total_cpu_core_seconds": 3.205
+      }
+    }
+  }
+}

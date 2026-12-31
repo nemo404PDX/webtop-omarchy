@@ -49,7 +49,12 @@ install -m755 "$BUILD/server-root/usr/bin/selkies" "$OUT/selkies"
 "$OUT/selkies" --version | tee "$OUT/version.txt"
 readelf -h "$OUT/selkies" | grep -F 'AArch64'
 readelf -d "$OUT/selkies" | grep -E 'NEEDED|RUNPATH' | tee "$OUT/linkage.txt"
-# Like upstream, permit only the basic GNU runtime dependencies.
-other=$(readelf -d "$OUT/selkies" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE 'lib(c|m|dl|pthread|rt)\.so\.[0-9]+|ld-linux[-a-z0-9_]*\.so\.[0-9]+' || true)
+# Release keeps the upstream portable linkage contract. The iterate-only
+# Webtop trial may use the installed Arch libudev/libinput SONAMEs; the trial
+# image must verify all relocations before starting it. Do not package this
+# binary as a standalone portable release.
+allowed='lib(c|m|dl|pthread|rt)\.so\.[0-9]+|ld-linux[-a-z0-9_]*\.so\.[0-9]+'
+if [ "$SELKIES_CARGO_PROFILE" = iterate ]; then allowed="$allowed|libudev\.so\.1|libinput\.so\.10"; fi
+other=$(readelf -d "$OUT/selkies" | sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' | grep -vxE "$allowed" || true)
 [ -z "$other" ] || { echo "Unexpected dynamic dependencies: $other" >&2; exit 1; }
 (cd "$OUT" && sha256sum selkies > sha256.txt)
