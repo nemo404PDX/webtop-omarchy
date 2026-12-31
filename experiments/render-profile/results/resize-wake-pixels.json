@@ -1,0 +1,50 @@
+{
+  "label": "resize-wake-pixels",
+  "layout": "floating",
+  "rate": 40,
+  "windowSize": [
+    850,
+    500
+  ],
+  "video": {
+    "width": 1728,
+    "height": 1046,
+    "ready": 4,
+    "visible": 1728
+  },
+  "monitor": "[1728,1046,30.00000]",
+  "idle": {
+    "seconds": 10.13238375,
+    "containerCPUPercent": 2.8624162601421403,
+    "processCPUPercent": {
+      "selkies": 1.4,
+      "pulseaudio": 0.8,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0,
+      "s6-ipcserverd": 0,
+      "bash": 0,
+      "sleep": 0
+    },
+    "frameCallbacks": 0,
+    "framesPerSecond": 0,
+    "p95FrameGapMs": null
+  },
+  "active": {
+    "seconds": 12.118590166000002,
+    "containerCPUPercent": 237.67145027156943,
+    "processCPUPercent": {
+      "Hyprland": 225.5,
+      "selkies": 8.7,
+      "wo-scroll-bench": 0.7,
+      "foot": 0.6,
+      "pulseaudio": 0.3,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0
+    },
+    "frameCallbacks": 323,
+    "framesPerSecond": 26.65326540262175,
+    "p95FrameGapMs": 66.66599999999744
+  }
+}

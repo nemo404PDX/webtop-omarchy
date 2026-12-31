@@ -1,0 +1,12 @@
+desktop-1  | [Wayland] Output 0 resized to 1280x800 scale 1.00.
+desktop-1  | [HostCapture] host outputs: 0=WEBTOP-CPU.
+desktop-1  | [HostCapture] capturing host compositor 'wayland-2' (1 outputs).
+desktop-1  | [HostCapture] output 0 ext session: Some((1280, 800)) dma_formats=2 shm_formats=2 cursor=consumer
+desktop-1  | [Wayland] Output 0 resized to 1728x1084 scale 1.00.
+desktop-1  | [HostCapture] output 0: waiting for host 1728x1084 (currently 1280x800).
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1728x1046
+desktop-1  | [HostCapture] output 0: waiting for host 1728x1046 (currently 1728x1084).
+desktop-1  | [Wayland] Output 0 resized to 1728x1046 scale 1.00.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1670x1046
+desktop-1  | [HostCapture] output 0: waiting for host 1670x1046 (currently 1728x1046).
+desktop-1  | [Wayland] Output 0 resized to 1670x1046 scale 1.00.

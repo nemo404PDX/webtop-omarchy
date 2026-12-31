@@ -1,0 +1,17 @@
+desktop-1  | [Wayland] Output 0 resized to 1280x800 scale 1.00.
+desktop-1  | [Wayland] ResizeOutput 0: rejected, view 1 would fall outside 1280x800.
+desktop-1  | WARNING:display:Wayland screen resize to 1280x800 refused.
+desktop-1  | [Wayland] Output 0 resized to 1920x1080 scale 1.00.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1280x800
+desktop-1  | [Wayland] Output 0 resized to 1920x1084 scale 1.00.
+desktop-1  | [Wayland] Output 0 resized to 1728x1084 scale 1.00.
+desktop-1  | [Wayland] Output 0 resized to 1920x1080 scale 1.00.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1728x1084
+desktop-1  | [Wayland] Output 0 resized to 1920x1084 scale 1.00.
+desktop-1  | [Wayland] Output 0 resized to 1920x1080 scale 1.00.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1728x1046
+desktop-1  | [HostCapture] display 1: the host keeps its own mode; a manual resolution of 1920x1080 stops the capture restarting on every resize.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1728x1046
+desktop-1  | [Wayland] Output 0 resized to 1728x1046 scale 1.00.
+desktop-1  | INFO:ws:Client has requested manual resolution mode for display 'primary'.
+desktop-1  | INFO:display:Resize requested for display 'primary' with resolution: 1670x1046

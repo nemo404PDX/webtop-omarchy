@@ -185,3 +185,22 @@ docker build -f experiments/standalone-desktop/Dockerfile.occlusion-fixture -t w
 ```
 
 Use a disposable trial project, `WEBTOP_RESTORE_OCCLUSION=0` or `1`, and `WEBTOP_SCENE_TIMING=state`. With the fixture image and no browser capture client, run `webtop-occlusion-scene` as the desktop user on its actual Wayland socket, as for the rotating-buffer fixture above. Compare the synthetic-only output across both flag settings. For browser performance add `compose.occlusion-benchmark.yaml` and run `WEBTOP_SCENE_PROFILE=1 node benchmarks/browser-stream.mjs wo-TRIAL PORT LABEL floating 40` (repeat tiled); correctness uses the default capture oracle instead. Raw measurements and fixture outputs are in [results](results/).
+
+## Wake the idle headless output on configuration changes
+
+The stricter [resize negotiation probe](../render-profile/resize-negotiation.mjs) checks the actual browser viewport, compositor output and first decoded frame of the requested dimensions, not merely that some video appears. It reopens with the same fresh browser profile, then resizes live and issues a rapid three-size burst. With the occlusion candidate, all four automatic targets timed out after 12 seconds even though the browser computed the intended dimensions and the server logged the resize requests. A manual resolution request eventually reached 1728×1046 in 5.65 seconds, but returning to Auto and rapidly resizing stalled again. The old sink was resized visually even while the actual output remained at the previous size.
+
+The pinned Hyprland output-management protocol enqueues pending configuration-success events and schedules monitor-rule reload. The monitor-rule manager consumes its reload flag in `render.preChecks`; with VFR and no desktop damage, a normal render may never occur until user interaction. Selkies waits up to five seconds for the output-management response and can instead follow the old host mode. This explains the observed stalling and is consistent with the reported workspace-switch workaround.
+
+`Dockerfile.resize` applies a narrow one-shot wake on a successful output-management apply request, after the pending success event is queued, for the enabled **WEBTOP-CPU** headless output only. It uses the existing monitor frame scheduler, not a forced refresh loop, and retains the normal reload, mode application and protocol acknowledgement. Physical and nested outputs are unchanged.
+
+| Stage | Requested | Previous candidate | One-shot wake, run 1 | One-shot wake, run 2 |
+| --- | --- | --- | ---: | ---: |
+| Initial connect | 1280×800 | Timed out | 0.644 s | 0.657 s |
+| Same-profile reopen | 1728×1084 | Timed out | 0.591 s | 0.589 s |
+| Live resize | 1728×1046 | Timed out | 1.639 s | 1.610 s |
+| Rapid resize burst | 1670×1046 | Timed out | 1.579 s | 1.588 s |
+
+Both runs matched CSS viewport, monitor, decoded video and first target frame. The second run retained the full-reference pixel oracle; subsequent browser scrolling/input/fullscreen/wallpaper proof yielded 428/428 partial-copy matches and zero mismatches. The wallpaper change at the reported 1670×1046 viewport reached 2,243 of 2,560 sampled pixels, then settled with zero callbacks and matching monitor/bar/background/dock sizes. A separate settled 20.11-second idle sample recorded **2.68% of one CPU core**, zero decoded callbacks and zero traced GL operations. This retains damage-driven idle behavior. Browser tests use ordinary headless Chrome with synthetic viewports, not the installed macOS Chrome app; that real app remains the next user-visible acceptance check.
+
+Reproduce with `docker build -f experiments/standalone-desktop/Dockerfile.resize -t wo-selkies-resize:verify .` and the isolated Compose procedure. Use `WEBTOP_WAKE_HEADLESS_ON_OUTPUT_CONFIG=0` to compare with the prior behavior. Run `node experiments/render-profile/resize-negotiation.mjs wo-TRIAL PORT` and inspect each `target` record; the diagnostic can try the normal manual resolution control if automatic sizing fails. Raw probe, server logs and verification are under [render-profile/results](../render-profile/results/). Production remains untouched.

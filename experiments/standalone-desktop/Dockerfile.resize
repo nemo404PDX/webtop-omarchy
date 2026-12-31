@@ -1,0 +1,17 @@
+# Wake the idle headless output for a pending configuration.
+ARG COMPILER_IMAGE=wo-allocator-compiler:baseline
+ARG TRIAL_IMAGE=wo-selkies-occlusion:verify
+FROM ${COMPILER_IMAGE} AS build
+COPY experiments/render-profile/apply-monitor.py experiments/standalone-desktop/apply-capture-cache.py experiments/standalone-desktop/apply-capture-damage.py experiments/standalone-desktop/apply-partial-readback.py experiments/standalone-desktop/apply-skip-headless-readback.py experiments/standalone-desktop/apply-skip-headless-blit.py /tmp/
+RUN python /tmp/apply-monitor.py && python /tmp/apply-capture-cache.py && python /tmp/apply-capture-damage.py && python /tmp/apply-partial-readback.py && python /tmp/apply-skip-headless-readback.py && python /tmp/apply-skip-headless-blit.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-blit
+COPY experiments/standalone-desktop/SceneProfile.hpp experiments/standalone-desktop/apply-scene-profile.py /tmp/
+RUN python /tmp/apply-scene-profile.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-scene
+COPY experiments/standalone-desktop/apply-restore-occlusion.py /tmp/
+RUN python /tmp/apply-restore-occlusion.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-occlusion
+COPY experiments/standalone-desktop/apply-output-config-wake.py /tmp/
+RUN python /tmp/apply-output-config-wake.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-resize
+FROM ${TRIAL_IMAGE}
+COPY --from=build /tmp/Hyprland-resize /opt/sw/bin/Hyprland
+ENV WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=1 WEBTOP_SKIP_UNUSED_HEADLESS_READBACK=1 WEBTOP_VERIFY_CAPTURE_DAMAGE=1 PIXELFLUX_HOST_SHM_DAMAGE=1
+ENV WEBTOP_RESTORE_OCCLUSION=1
+ENV WEBTOP_WAKE_HEADLESS_ON_OUTPUT_CONFIG=1
