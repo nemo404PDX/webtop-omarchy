@@ -9,10 +9,30 @@ if (!project || project === 'webtop-omarchy' || !/^wo-[a-z0-9-]+$/.test(project)
  process.exit(2);
 }
 const profile=mkdtempSync(join(tmpdir(),'wo-benchmark-chrome-')),sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const browser=spawn(process.env.CHROME_BINARY || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new','--no-first-run','--no-default-browser-check','--autoplay-policy=no-user-gesture-required','--window-size=1728,1046','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
+const browser=spawn(process.env.CHROME_BINARY || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',['--headless=new',...(process.env.WEBTOP_TEST_SPKI ? ['--ignore-certificate-errors-spki-list='+process.env.WEBTOP_TEST_SPKI] : []),'--no-first-run','--no-default-browser-check','--autoplay-policy=no-user-gesture-required','--window-size=1728,1046','--remote-debugging-port=0','--user-data-dir='+profile,'about:blank'],{stdio:'ignore'});
 let ws;
 const workload='/tmp/wo-scroll-bench-'+process.pid+'.sh';
 const run=arg=>execFileSync('docker',['compose','-p',project,'exec','-T','-u','1000','desktop','bash','-lc','source /etc/profile.d/webtop.sh; export XDG_RUNTIME_DIR=/config/.XDG; export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance") WAYLAND_DISPLAY=$(hyprctl instances -j | jq -r ".[0].wl_socket"); '+arg],{encoding:'utf8'}).trim();
+const profileGL=process.env.WEBTOP_GL_PROFILE==='1';
+const guestClock=()=>run("python3 -c 'import time; print(time.monotonic_ns())'");
+const glSummary=(from,to)=>JSON.parse(run(`python3 - ${from} ${to} <<'PYTHON'
+import csv, json, sys, statistics
+lo, hi=map(int,sys.argv[1:]); groups={}
+with open('/tmp/webtop-gl-profile.csv') as f:
+    for row in csv.DictReader(f):
+        try:
+            ts=int(row['start_ns']); wall=float(row['wall_us']); cpu=float(row['process_cpu_us'])
+        except (TypeError, ValueError): continue
+        if not lo <= ts or ts+wall*1000 > hi: continue
+        key=row['event']
+        if key=='readpixels': key+="_"+row['width']+"x"+row['height']
+        groups.setdefault(key,[]).append((wall,cpu))
+result={}
+for key, rows in groups.items():
+    wall=sorted(x[0] for x in rows); cpu=[x[1] for x in rows]
+    result[key]={'calls':len(rows),'wall_ms_mean':round(statistics.mean(wall)/1000,3),'wall_ms_p95':round(wall[int(.95*(len(wall)-1))]/1000,3),'cpu_ms_mean':round(statistics.mean(cpu)/1000,3),'total_cpu_core_seconds':round(sum(cpu)/1e6,3)}
+print(json.dumps(result))
+PYTHON`));
 const snapshot=()=>JSON.parse(run(`python3 - <<'PYTHON'
 import glob, json, os
 stats = dict(line.split() for line in open('/sys/fs/cgroup/cpu.stat'))
@@ -57,8 +77,9 @@ chmod 700 ${workload}`);
  run('hyprctl dispatch "hl.dsp.focus({workspace=9})" >/dev/null');await sleep(2500);
  const video=await evaluate('(()=>{let v=document.querySelector("#videoStream");return {width:v?.videoWidth,height:v?.videoHeight,ready:v?.readyState,visible:v?.getBoundingClientRect().width}})()');if(video.width!==1728||video.height!==1046)throw Error('Unexpected stream '+JSON.stringify(video));
  await evaluate('(()=>{let v=document.querySelector("#videoStream");window.benchFrames=[];let f=(now,m)=>{window.benchFrames.push([now,m.presentedFrames]);v.requestVideoFrameCallback(f)};v.requestVideoFrameCallback(f);return true})()');
- const sample=async(ms)=>{await evaluate('window.benchFrames=[]');let before=snapshot(),t=performance.now();await sleep(ms);let after=snapshot(),elapsed=(performance.now()-t)/1000;let list=await evaluate('window.benchFrames');let gaps=list.slice(1).map((v,i)=>v[0]-list[i][0]).sort((a,b)=>a-b);return {seconds:elapsed,containerCPUPercent:(after.usage-before.usage)/elapsed/10000,processCPUPercent:processCPU(before,after,elapsed),frameCallbacks:list.length,framesPerSecond:list.length/elapsed,p95FrameGapMs:gaps.length?gaps[Math.floor((gaps.length-1)*.95)]:null}};
- const idle=await sample(10000);
+ const sample=async(ms)=>{await evaluate('window.benchFrames=[]');let start=profileGL?guestClock():null,before=snapshot(),t=performance.now();await sleep(ms);let after=snapshot(),elapsed=(performance.now()-t)/1000,stop=profileGL?guestClock():null;let list=await evaluate('window.benchFrames');let gaps=list.slice(1).map((v,i)=>v[0]-list[i][0]).sort((a,b)=>a-b);return {seconds:elapsed,containerCPUPercent:(after.usage-before.usage)/elapsed/10000,processCPUPercent:processCPU(before,after,elapsed),frameCallbacks:list.length,framesPerSecond:list.length/elapsed,p95FrameGapMs:gaps.length?gaps[Math.floor((gaps.length-1)*.95)]:null,...(profileGL?{gl:glSummary(start,stop)}:{})}};
+ if(profileGL)await sleep(15000);
+ const idle=await sample(profileGL?20000:10000);
  // Controlled scroll: 20 lines per second with fixed payload; same Foot workload on both images.
  run(`hyprctl eval 'hl.exec_cmd("foot --title=webtop-benchmark ${workload}")' >/dev/null`);
  await sleep(700);const clients=JSON.parse(run('hyprctl clients -j'));let terminal=clients.find(c=>c.title==='webtop-benchmark');if(!terminal)throw Error('Benchmark terminal did not open');

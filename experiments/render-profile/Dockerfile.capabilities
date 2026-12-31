@@ -1,0 +1,7 @@
+ARG PROBE_IMAGE=wo-cpu-buffer-probe:latest
+FROM ${PROBE_IMAGE}
+USER root
+COPY capabilities.c /tmp/capabilities.c
+RUN cc -std=c11 -O2 -Wall -Wextra -Werror /tmp/capabilities.c -lEGL -lGLESv2 -lvulkan -o /usr/local/bin/webtop-gl-capabilities
+USER omarchy
+ENTRYPOINT ["/usr/local/bin/webtop-gl-capabilities"]

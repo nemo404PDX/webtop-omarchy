@@ -1,0 +1,8 @@
+ARG COMPILER_IMAGE=wo-allocator-compiler:baseline
+ARG PROFILE_IMAGE=wo-render-profile:trial
+FROM ${COMPILER_IMAGE} AS build
+COPY SHMAge.hpp age-test.cpp apply-age.py /tmp/
+RUN c++ -std=c++23 -Wall -Wextra -Werror /tmp/age-test.cpp -o /tmp/age-test && /tmp/age-test && \
+    python /tmp/apply-age.py && ninja -C /tmp/aq -j2 install && mkdir /age-lib && cp -a /opt/sw/lib/libaquamarine.so* /age-lib/
+FROM ${PROFILE_IMAGE}
+COPY --from=build /age-lib/ /opt/sw/lib/

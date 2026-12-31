@@ -1,0 +1,202 @@
+[
+  {
+    "label": "first-open",
+    "frames": {
+      "width": 1280,
+      "height": 800,
+      "count": 294,
+      "max": 0,
+      "major": 0
+    },
+    "monitor": {
+      "width": 1280,
+      "height": 800,
+      "workspace": {
+        "id": 1,
+        "name": "1"
+      }
+    },
+    "layers": {
+      "WAYLAND-1": [
+        {
+          "namespace": "omarchy-background",
+          "w": 1280,
+          "h": 800,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-bar",
+          "w": 1280,
+          "h": 26,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-dock",
+          "w": 1280,
+          "h": 207,
+          "x": 0,
+          "y": 593
+        },
+        {
+          "namespace": "omarchy-notifications",
+          "w": 578,
+          "h": 800,
+          "x": 702,
+          "y": 0
+        }
+      ]
+    }
+  },
+  {
+    "label": "reopen",
+    "frames": {
+      "width": 1728,
+      "height": 1084,
+      "count": 299,
+      "max": 0,
+      "major": 0
+    },
+    "monitor": {
+      "width": 1728,
+      "height": 1084,
+      "workspace": {
+        "id": 1,
+        "name": "1"
+      }
+    },
+    "layers": {
+      "WAYLAND-1": [
+        {
+          "namespace": "omarchy-background",
+          "w": 1728,
+          "h": 1084,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-bar",
+          "w": 1728,
+          "h": 26,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-dock",
+          "w": 1728,
+          "h": 207,
+          "x": 0,
+          "y": 877
+        },
+        {
+          "namespace": "omarchy-notifications",
+          "w": 578,
+          "h": 1084,
+          "x": 1150,
+          "y": 0
+        }
+      ]
+    }
+  },
+  {
+    "label": "resize",
+    "frames": {
+      "width": 1728,
+      "height": 1046,
+      "count": 300,
+      "max": 0,
+      "major": 0
+    },
+    "monitor": {
+      "width": 1728,
+      "height": 1046,
+      "workspace": {
+        "id": 1,
+        "name": "1"
+      }
+    },
+    "layers": {
+      "WAYLAND-1": [
+        {
+          "namespace": "omarchy-background",
+          "w": 1728,
+          "h": 1046,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-bar",
+          "w": 1728,
+          "h": 26,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-dock",
+          "w": 1728,
+          "h": 207,
+          "x": 0,
+          "y": 839
+        },
+        {
+          "namespace": "omarchy-notifications",
+          "w": 578,
+          "h": 1046,
+          "x": 1150,
+          "y": 0
+        }
+      ]
+    }
+  },
+  {
+    "label": "after-switch",
+    "frames": {
+      "width": 1728,
+      "height": 1046,
+      "count": 300,
+      "max": 0,
+      "major": 0
+    },
+    "monitor": {
+      "width": 1728,
+      "height": 1046,
+      "workspace": {
+        "id": 2,
+        "name": "2"
+      }
+    },
+    "layers": {
+      "WAYLAND-1": [
+        {
+          "namespace": "omarchy-background",
+          "w": 1728,
+          "h": 1046,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-bar",
+          "w": 1728,
+          "h": 26,
+          "x": 0,
+          "y": 0
+        },
+        {
+          "namespace": "omarchy-dock",
+          "w": 1728,
+          "h": 207,
+          "x": 0,
+          "y": 839
+        },
+        {
+          "namespace": "omarchy-notifications",
+          "w": 578,
+          "h": 1046,
+          "x": 1150,
+          "y": 0
+        }
+      ]
+    }
+  }
+]

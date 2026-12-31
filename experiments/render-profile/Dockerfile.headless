@@ -1,0 +1,7 @@
+ARG COMPILER_IMAGE=wo-allocator-compiler:age
+ARG PROFILE_IMAGE=wo-render-age:trial
+FROM ${COMPILER_IMAGE} AS build
+COPY apply-headless.py /tmp/
+RUN python /tmp/apply-headless.py && ninja -C /tmp/aq -j2 install && mkdir /headless-lib && cp -a /opt/sw/lib/libaquamarine.so* /headless-lib/
+FROM ${PROFILE_IMAGE}
+COPY --from=build /headless-lib/ /opt/sw/lib/

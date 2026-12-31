@@ -1,0 +1,7 @@
+ARG COMPILER_IMAGE=wo-allocator-compiler:baseline
+ARG TRIAL_IMAGE=wo-render-headless:trial
+FROM ${COMPILER_IMAGE} AS build
+COPY apply-monitor.py /tmp/
+RUN python /tmp/apply-monitor.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-shm
+FROM ${TRIAL_IMAGE}
+COPY --from=build /tmp/Hyprland-shm /opt/sw/bin/Hyprland
