@@ -5,7 +5,7 @@ import {join} from 'node:path';
 const [project,webPort]=process.argv.slice(2);
 if(!/^wo-[a-z0-9][a-z0-9-]*$/.test(project??'')||!/^\d{4,5}$/.test(webPort??'')||Number(webPort)===3001)throw Error('Usage: node experiments/render-profile/reconnect.mjs wo-trial PORT');
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
-const prefix='export XDG_RUNTIME_DIR=/config/.XDG; export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance"); ';
+const prefix='source /etc/profile.d/webtop.sh; export XDG_RUNTIME_DIR=/config/.XDG LD_LIBRARY_PATH=/opt/sw/lib DBUS_SESSION_BUS_ADDRESS=unix:path=/config/.XDG/bus;  export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance"); ';
 const run=(cmd)=>execFileSync('docker',['compose','-p',project,'exec','-T','-u','1000','desktop','bash','-lc',prefix+cmd],{encoding:'utf8'}).trim();
 const geometry=()=>({monitor:JSON.parse(run('hyprctl monitors -j'))[0],layers:JSON.parse(run('hyprctl layers -j'))});
 const sample=async(call,evaluate,label)=>{
@@ -19,5 +19,16 @@ async function open(width,height,fn){
  const resize=(w,h)=>call('Emulation.setDeviceMetricsOverride',{width:w,height:h,deviceScaleFactor:1,mobile:false});await resize(width,height);await call('Page.navigate',{url:'https://127.0.0.1:'+webPort+'/'});for(let i=0;i<80;i++){ if(await evaluate('!!document.querySelector(\"#videoStream\")?.videoWidth'))break;await pause(250)};await pause(1600);await fn(call,evaluate,resize);
  }finally{ws?.close();browser.kill();await pause(500);rmSync(profile,{recursive:true,force:true})}
 }
-run(`hyprctl dispatch 'hl.dsp.focus({workspace=1})'`);await open(1280,800,async(c,e)=>{await sample(c,e,'first-open')});await pause(1600);
-await open(1728,1084,async(c,e,resize)=>{await sample(c,e,'reopen');await resize(1728,1046);await pause(2300);await sample(c,e,'resize');run(`hyprctl dispatch 'hl.dsp.focus({workspace=2})'`);await pause(1000);await sample(c,e,'after-switch')});
+const clients=JSON.parse(run('hyprctl clients -j'));
+const empty=[8,9,7,6,5,4,3,2,1].find(n=>!clients.some(c=>c.workspace.id===n));if(!empty)throw Error('An empty disposable workspace is required');
+run(`hyprctl dispatch 'hl.dsp.focus({workspace=${empty}})'`);
+if(process.env.WEBTOP_WALLPAPER_ONLY!=='1'){await open(1280,800,async(c,e)=>{await sample(c,e,'first-open')});await pause(4000);}
+const testWidth=process.env.WEBTOP_WALLPAPER_ONLY==='1'?Number(process.env.WEBTOP_TEST_WIDTH||1728):1728;
+await open(testWidth,process.env.WEBTOP_WALLPAPER_ONLY==='1'?Number(process.env.WEBTOP_TEST_HEIGHT||1046):1084,async(c,e,resize)=>{await sample(c,e,'reopen');if(process.env.WEBTOP_WALLPAPER_ONLY!=='1'){await resize(1728,1046);await pause(2300);await sample(c,e,'resize');}
+ if(process.env.WEBTOP_TEST_WALLPAPER==='1'){
+  const pixelThumb=()=>e(`(()=>{const v=document.querySelector('#videoStream'),c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d');x.drawImage(v,0,0,64,48);return Array.from(x.getImageData(0,4,64,40).data)})()`);
+  const before=await pixelThumb(),oldPath=run('readlink ~/.local/state/omarchy/current/background');run('webtop-wallpaper next');const newPath=run('readlink ~/.local/state/omarchy/current/background');if(oldPath===newPath)throw Error('Trial needs multiple wallpapers in the selected theme');
+  await pause(2000);const after=await pixelThumb();let changed=0;for(let i=0;i<after.length;i+=4)if(Math.abs(after[i]-before[i])+Math.abs(after[i+1]-before[i+1])+Math.abs(after[i+2]-before[i+2])>45)changed++;
+  console.log(JSON.stringify({label:'wallpaper-change',changedPixels:changed}));if(changed<500)throw Error('Wallpaper selection did not visibly reach the decoded desktop');await sample(c,e,'wallpaper-settled');
+ }
+ run(`hyprctl dispatch 'hl.dsp.focus({workspace=2})'`);await pause(1000);await sample(c,e,'after-switch')});

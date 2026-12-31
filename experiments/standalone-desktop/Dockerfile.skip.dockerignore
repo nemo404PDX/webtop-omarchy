@@ -1,0 +1,10 @@
+*
+!experiments/
+experiments/*
+!experiments/render-profile/
+!experiments/standalone-desktop/
+experiments/render-profile/*
+experiments/standalone-desktop/*
+!experiments/render-profile/apply-monitor.py
+!experiments/standalone-desktop/apply-capture-cache.py
+!experiments/standalone-desktop/apply-skip-headless-readback.py

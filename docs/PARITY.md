@@ -57,3 +57,7 @@ It creates a synthetic terminal fixture, checks actual browser keyboard/mouse ac
 Official pinned Folio, Omaview, QtEngine, Plain, Omawrite, Omacalc and Pinta ARM packages are verified by checksum and signature. The desktop and file workflows have been verified in an isolated trial image. The optimized renderer and runtime now build from one Arch ARM dependency snapshot without local precompiled binaries. The fresh image resolves libhyprgraphics.so.8 and libdisplay-info.so.4 and successfully starts the streamed Omarchy session. See [performance measurements](PERFORMANCE.md) for the tested software-rendering tradeoffs.
 
 See the [main README](../README.md) for the supported workflow and shortcuts.
+
+### Chromium window controls
+
+The pinned Omarchy browser rules exclude Chromium’s self-drawn title bar from the floating Hyprland titlebar plugin. Client-side Wayland minimize requests do not move a window to Omarchy’s dock; **Option + M** uses the native dock minimize script. In the current Arch/Webtop environment, GNOME `button-layout` defaults to `:minimize,maximize,close`. A close-only `gsettings set org.gnome.desktop.wm.preferences button-layout ':close'` was verified in an isolated Chromium session after closing and reopening the browser; the GTK settings changed immediately, but the running Chromium header did not change until reopen. A future default can seed `:close` while leaving the native floating-titlebar controls and existing user preferences intact. No active user setting changed in this test.

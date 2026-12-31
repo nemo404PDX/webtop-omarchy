@@ -7,15 +7,19 @@ case "$endpoint" in
 esac
 curl --cacert .tls/root.pem -fSs --retry 5 --retry-connrefused --max-time 5 "https://$endpoint/" -o /dev/null
 curl --cacert .tls/root.pem -fsS "https://localhost:${endpoint##*:}/" -o /dev/null
-docker compose exec -T -u 1000 desktop bash -euo pipefail -c '
+docker compose exec -T -u 1000 -e WEBTOP_EXPECT_OUTPUT_PREFIX="${WEBTOP_EXPECT_OUTPUT_PREFIX:-WAYLAND-}" -e WEBTOP_EXPECT_VFR="${WEBTOP_EXPECT_VFR:-false}" desktop bash -euo pipefail -c '
   export XDG_RUNTIME_DIR=/config/.XDG
   case "${WEBTOP_SESSION:-i3}" in
     hyprland|omarchy)
       export PATH="/opt/sw/bin:$PATH" LD_LIBRARY_PATH=/opt/sw/lib
       export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j | jq -er ".[0].instance")
-      hyprctl monitors -j | jq -e ".[] | select(.name | startswith(\"WAYLAND-\")) | [.name,.width,.height]"
+      hyprctl monitors -j | jq -e --arg prefix "$WEBTOP_EXPECT_OUTPUT_PREFIX" ".[] | select(.name | startswith(\$prefix)) | [.name,.width,.height]"
       hyprctl configerrors -j | jq -e "all(.[]; length == 0)" >/dev/null
-      hyprctl getoption debug:vfr -j | jq -e ".int == 0 or .bool == false" >/dev/null
+      if [[ $WEBTOP_EXPECT_VFR == true ]]; then
+        hyprctl getoption debug:vfr -j | jq -e ".int == 1 or .bool == true" >/dev/null
+      else
+        hyprctl getoption debug:vfr -j | jq -e ".int == 0 or .bool == false" >/dev/null
+      fi
       hyprctl getoption cursor:no_hardware_cursors -j | jq -e ".int == 1" >/dev/null
       if [[ $WEBTOP_SESSION == omarchy ]]; then
         test "$(whoami)" = omarchy
