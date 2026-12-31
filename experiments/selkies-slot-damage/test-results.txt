@@ -1,0 +1,11 @@
+Official Rust 1.89.0 x86_64-unknown-linux-gnu; dependency-free helper from Webtop commit a86116d.
+rustc 1.89.0 (29483883e 2025-08-04)
+
+running 3 tests
+test tests::repeated_slot_and_dropped_frame ... ok
+test tests::rotates_disjoint_updates ... ok
+test tests::invalid_report_or_unbounded_history_is_full ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+This verifies the stand-alone helper, not the Selkies workspace build or ARM binary.
