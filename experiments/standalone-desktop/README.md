@@ -212,3 +212,13 @@ Use `native-app-window.mjs` from [render-profile](../render-profile/native-app-w
 On the MacBook Pro at DPR 2, the preview passed all five geometry checks: initial 1050×632, native resize 1330×762, fullscreen 1728×1028, restored 1330×762, reopen 1180×692. In every case a matching decoded frame was observed. The wallpaper selection visibly changed 2,238 of 2,560 sampled pixels. Initial launch briefly negotiated physical 2100×1264 before converging on the configured CSS dimensions; subsequent changes settled in roughly 2.6–2.8 seconds including the test's stable-window wait, including the one-second debounce. Raw observations are in [native-app-window.jsonl](../render-profile/results/native-app-window.jsonl). This test exercises a real native window with Retina scale, but manual verification of the separately installed PWA pin is still needed for that exact entry point.
 
 For user acceptance, the isolated preview is published only to loopback at 127.0.0.1:3543 with its own home volume and shared-folder directory, the same local TLS identity, a distinct preview manifest, diagnostics/oracle disabled, and the verified `wo-selkies-resize:verify` image. The main desktop remains on 127.0.0.1:3001 with its original home, image, and settings. Stop only the named preview when finished; do not delete the main home volume.
+
+## Daily-use candidate without per-frame diagnostics
+
+`Dockerfile.daily` packages the resize candidate with the same renderer and capture optimizations, but gates the per-frame capture diagnostic files and GL interposer. It defaults GL trace, capture trace, full-reference pixel oracle, blit trace and scene profiling off. Benchmarks remain reproducible on the earlier experimental images, or explicitly opt in with `WEBTOP_TRACE_GL=1`, `WEBTOP_TRACE_CAPTURE=1`, or the reference oracle setting. This avoids accumulating diagnostic files and spending CPU on measurement during normal use.
+
+A separate fresh daily candidate passed all four actual Chrome viewport/monitor/decoded-size checks in 0.639–1.675 seconds. After the resize/redraw fixture all five diagnostic files were absent. Re-enabling the full-reference oracle in the independent rotating-slot fixture passed all seven colors/padded-stride checks, with both age-two partial copies (27,072 of 2,073,600 pixels) matched to the full reference. Browser audio and Mac clipboard acceptance remain separate checks. The already-running preview and main desktop were not restarted or changed.
+
+```sh
+docker build -f experiments/standalone-desktop/Dockerfile.daily -t wo-selkies-daily:verify .
+```

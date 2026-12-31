@@ -1,0 +1,5 @@
+Absent after real resize/redraw: webtop-gl-profile.csv
+Absent after real resize/redraw: webtop-headless-blit.log
+Absent after real resize/redraw: webtop-capture-damage.log
+Absent after real resize/redraw: webtop-partial-readback.log
+Absent after real resize/redraw: webtop-scene-profile.csv

@@ -23,8 +23,14 @@ hl.monitor({ output = "WEBTOP-CPU", mode = "1920x1080@30", position = "auto", sc
 -- The nested renderer retains its original continuous-scheduling default.
 hl.config({ debug = { vfr = os.getenv("WEBTOP_STANDALONE_VFR") ~= "0" } })
 LUA
-# Keep original profile tracer so measurements remain comparable.
-LD_PRELOAD=/opt/webtop/gl-profile.so WEBTOP_GL_PROFILE_FILE=/tmp/webtop-gl-profile.csv /opt/sw/bin/Hyprland -c "$config" & hp=$!
+# Experimental images keep the tracer available for historical benchmark
+# reproduction; daily-use candidates explicitly turn it off.
+if [[ ${WEBTOP_TRACE_GL:-1} == 1 ]]; then
+    LD_PRELOAD=/opt/webtop/gl-profile.so WEBTOP_GL_PROFILE_FILE=/tmp/webtop-gl-profile.csv /opt/sw/bin/Hyprland -c "$config" &
+else
+    /opt/sw/bin/Hyprland -c "$config" &
+fi
+hp=$!
 trap 'kill "$hp" 2>/dev/null || true; wait "$hp" 2>/dev/null || true' EXIT
 for n in $(seq 1 80); do
     export HYPRLAND_INSTANCE_SIGNATURE=$(hyprctl instances -j 2>/dev/null | jq -r --argjson pid "$hp" '.[] | select(.pid==$pid) | .instance' 2>/dev/null || true)
