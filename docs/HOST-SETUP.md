@@ -13,14 +13,14 @@ There are two different goals: run the existing Webtop Omarchy desktop using the
    docker compose version
    git clone https://github.com/nemo404PDX/webtop-omarchy.git
    cd webtop-omarchy
-   sh release.sh
+   sh setup.sh
    ```
 
-   The script needs approval to trust its generated local HTTPS certificate on first run. It pulls the versioned ARM64 CPU release, starts the services and checks the local endpoint. A source build is still available with `sh setup.sh` and compiles the patched user-space compositor. Open <https://127.0.0.1:3001>.
+   The script needs approval to trust its generated local HTTPS certificate on first run. It builds the Arch ARM container (including the patched user-space compositor), starts the services and checks the local endpoint. The first compile can take significantly longer than subsequent launches. Open <https://127.0.0.1:3001>.
 4. Check the session:
 
    ```sh
-   sh release.sh check
+   sh check.sh
    sh performance.sh 10
    ```
 
@@ -102,7 +102,7 @@ The other candidate is [krunkit/libkrun](https://github.com/libkrun/krunkit), fo
 
 ## 4. What a published image can and cannot provide
 
-A tagged ARM64 image can package the tested Arch user space, patched compositor, Omarchy shell and applications so new users do not have to compile them locally. It cannot supply the VM's kernel, guest devices, host GPU translation, or machine-local HTTPS certificate and user data. The Compose files and setup scripts still matter. Use the versioned release described in the [README](../README.md); source setup remains available for development and experimental renderer work.
+A tagged ARM64 image can package the tested Arch user space, patched compositor, Omarchy shell and applications so new users do not have to compile them locally. It cannot supply the VM's kernel, guest devices, host GPU translation, or machine-local HTTPS certificate and user data. The Compose files and setup scripts still matter. The versioned release candidate passed local tests. Registry publication is pending, so use the source setup above until the tag is verified; source builds remain available for development.
 
 For the future accelerated path, record host/VM/driver versions, the actual GPU node, API/rendering proof, buffer exchange capability and browser performance. Only after that works is a Steam Frame/FEX/Proton experiment useful; no recovery image is needed for the CPU desktop or the graphics proof.
 

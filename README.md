@@ -10,20 +10,20 @@ Run [Omarchy’s desktop shell](https://github.com/omacom/omarchy/tree/v4.6.1/sh
 
 ## Quick start
 
-You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and at least 25 GiB of free disk space. For the prebuilt ARM64 CPU release, clone the repository and start it without a local compilation:
+You’ll need an Apple Silicon Mac, Docker Desktop running, an internet connection, about 5 GiB of Docker memory and at least 25 GiB of free disk space. The first prebuilt ARM64 CPU release has passed local tests, but is not yet available on Docker Hub. For now clone the repository and use the source setup:
 
 ```sh
 git clone https://github.com/nemo404PDX/webtop-omarchy.git
 cd webtop-omarchy
-sh release.sh
+sh setup.sh
 ```
 
-The [versioned release](docs/releases/0.1.0-arm64.md) uses `nemo404pdx/webtop-omarchy:0.1.0-arm64`. Source builds remain available via `sh setup.sh` (below).
+The [versioned release candidate](docs/releases/0.1.0-arm64.md) targets `nemo404pdx/webtop-omarchy:0.1.0-arm64`. When the registry upload is verified, `sh release.sh` will pull it without compiling locally.
 
 1. Check the certificate name and fingerprint printed by the script. If you approve, it adds the project’s local HTTPS root to your macOS login Keychain. Repeat runs reuse the certificate.
-2. Let Docker pull the prebuilt image and start the desktop; the first download can take a while. No local Hyprland compilation or Homebrew packages are required.
+2. Let Docker build the desktop and start it. The first compile can take considerably longer than a cached rebuild; no Homebrew packages are required.
 3. Open [https://127.0.0.1:3001/](https://127.0.0.1:3001/) or [https://localhost:3001/](https://localhost:3001/). For a window without tabs, use Chrome’s **Install** option. Keep using the same address so Chrome recognizes the installed app.
-4. Run `sh release.sh check` to verify HTTPS, Hyprland, the shell, the active theme and the shared folder. Stop with `sh release.sh stop`; the home volume remains.
+4. Run `sh check.sh` to verify HTTPS, Hyprland, the shell, the active theme and the shared folder. Stop with `docker compose down`; the home volume remains.
 
 If a browser remembers an earlier certificate warning, restart it. In Firefox, check that automatic trust of third-party OS roots is enabled in Privacy & Security. For local source development, run `sh setup.sh` instead; it builds Omarchy and can take considerably longer. For the lightweight Sway source session, run `WEBTOP_SESSION=sway sh setup.sh`. Switching between release and source in the same checkout replaces the desktop container; save your work first. The home volume and shared folder remain.
 
