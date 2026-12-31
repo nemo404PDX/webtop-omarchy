@@ -1,0 +1,7 @@
+# Use only with the separately named disposable trial project.
+services:
+  desktop:
+    environment:
+      PIXELFLUX_HOST_SHM_DAMAGE: ${PIXELFLUX_HOST_SHM_DAMAGE:-0}
+      WEBTOP_PARTIAL_READBACK: ${WEBTOP_PARTIAL_READBACK:-1}
+      WEBTOP_VERIFY_CAPTURE_DAMAGE: '0'
