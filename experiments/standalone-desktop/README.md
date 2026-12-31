@@ -112,3 +112,29 @@ For matched timing in a disposable `wo-*` project, include `compose.combined-ben
 | Tiled 1708×1000 | On | 293.88% | 5.47% | 19.38 | 34.67 million |
 
 Both use the actual 1728×1046, 30 Hz output, 40 lines/s scroll, three renderer workers, H.264 x264 CRF 25 (Peak 4000), PaintOver CRF 18, and no reference-oracle overhead. The floating pair ran off then on; the tiled pair ran on then off. The GL trace confirms the full unused output-slot copy was eliminated: floating 370 full-size calls → 1 (the actual capture fallback), total readback rate fell about **80.6%**; tiled rate fell **49.5%**. The CPU difference is negligible in both pairs (+0.46%/+0.27% relative to baseline), and callback rates are comparable. Tiled p95 callback gap was 83.24→66.70 ms in the single pair, not a confirmed smoothness win. Bulk memory transfer is no longer this workload's limiting factor. `OpenGL::end()` still composites the final framebuffer into an unused headless output slot *before* the skip, in addition to maintaining the screenshare mirror. The next targeted experiment is to omit that redundant final **software draw** only after a successful mirror update and only on a dedicated headless output, retaining the full fallback, synchronization, and all capture transforms/redaction. Do not skip actual rasterization, capture, physical, or nested output work. Production remains unchanged. Raw [floating off](results/combined-ab-0.json), [floating on](results/combined-ab-1.json), [tiled off](results/combined-tiled-0.json), [tiled on](results/combined-tiled-1.json).
+
+## Omit the unused final headless output draw
+
+`Dockerfile.blit` adds `WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=1` to the combined native Selkies and headless readback experiment. The normal rendering pass and separate capture mirror remain intact. Only a normal-render, independent headless SHM output with a pending monitor capture, no real output mirrors, and a successful mirror refresh may omit the final staging texture draw. The subsequent output buffer submission, binding, synchronization and lifetime handling remain unchanged. If the mirror is not refreshed, both the final draw and backing readback follow their original paths. Physical and nested outputs, fake capture renders and capture permissions are not changed. The switch is gated on the previous readback skip, not on desktop theme or viewport dimensions.
+
+The local ARM64 build succeeded. The trace recorded 490 eligible successful mirror refreshes with the final draw omitted. All 436 browser partial client copies matched the full-render oracle exactly, with no mismatches. Real Chrome keyboard and pointer input, native Folio, floating window movement, fullscreen/restore and workspace switching passed; a wallpaper change affected 2,227 of 2,560 decoded sample pixels, then settled with no callbacks. A separate seven-frame independent color/rotating SHM-buffer test passed with exact color and row padding checks, including both age-two partial copies (27,072 of 2,073,600 pixels each). See the [raw verification and timing files](results/). These tests are not proof of rapid reconnect/resize or installed macOS PWA behavior.
+
+Matched timing uses the same compiled trial binary with the output readback skip enabled in both cases, and toggles only the last draw. The display is 1728×1046 at 30 Hz, 3 Mesa workers, real Chrome decoded H.264 CRF 25 (Peak 4000), PaintOver CRF 18, 40 lines/sec; the reference oracle is off during measurement. Percent CPU is relative to one core, and video callbacks are not necessarily distinct frames.
+
+| Workload | Final draw | Active CPU | Active callbacks/s | p95 gap |
+| --- | --- | ---: | ---: | ---: |
+| Floating, 850×500 | Normal | 194.73% | 28.97 | 66.63 ms |
+| Floating, 850×500 | Omitted | 185.70% | 29.72 | 66.63 ms |
+| Tiled | Normal | 277.43% | 17.72 | 83.33 ms |
+| Tiled | Omitted | 280.28% | 20.30 | 83.30 ms |
+
+These single matched pairs suggest 4.6% lower floating-workload CPU and about 14.5% more tiled callbacks per second at roughly the same CPU (+1.0%). No meaningful improvement in p95 callback gap was observed. This is a promising but modest result, rather than a verified general CPU reduction. Repeat measurements before promotion; the production desktop and release image are unchanged.
+
+Reproduce:
+
+```sh
+docker build -f experiments/standalone-desktop/Dockerfile.blit -t wo-selkies-blit:verify .
+docker build -f experiments/standalone-desktop/Dockerfile.slots --build-arg TRIAL_IMAGE=wo-selkies-blit:verify -t wo-blit-slots:verify .
+```
+
+Use the disposable Compose setup above. For a correctness run set `WEBTOP_TRACE_HEADLESS_BLIT=1` and retain the default oracle; for timing add `compose.blit-benchmark.yaml` with `WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=0` and then `1`. Run the same floating and tiled benchmarks with the same settings. The next useful target is the actual scene rendering cost: profile the pass and software raster work before making another graphics-path change.

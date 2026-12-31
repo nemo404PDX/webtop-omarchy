@@ -1,0 +1,10 @@
+# Disposable wo-* projects only. Use the same binary and upstream capture
+# settings on both runs; vary only the redundant output draw.
+services:
+  desktop:
+    environment:
+      PIXELFLUX_HOST_SHM_DAMAGE: '1'
+      WEBTOP_PARTIAL_READBACK: '1'
+      WEBTOP_VERIFY_CAPTURE_DAMAGE: '0'
+      WEBTOP_SKIP_UNUSED_HEADLESS_READBACK: '1'
+      WEBTOP_SKIP_UNUSED_HEADLESS_BLIT: ${WEBTOP_SKIP_UNUSED_HEADLESS_BLIT:-0}
