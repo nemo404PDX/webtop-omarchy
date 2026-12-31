@@ -19,3 +19,14 @@ ENV WEBTOP_SKIP_UNUSED_HEADLESS_BLIT=1 WEBTOP_SKIP_UNUSED_HEADLESS_READBACK=1 WE
 ENV WEBTOP_RESTORE_OCCLUSION=1
 ENV WEBTOP_WAKE_HEADLESS_ON_OUTPUT_CONFIG=1
 ENV WEBTOP_TRACE_GL=0 WEBTOP_TRACE_CAPTURE=0 WEBTOP_VERIFY_CAPTURE_DAMAGE=0 WEBTOP_TRACE_HEADLESS_BLIT=0 WEBTOP_SCENE_TIMING=off
+
+# Integrate source-controlled UI changes made after the renderer's base image.
+# Use the same welcome-page menu rows and schema default as overrides/install.sh;
+# do not rerun installation hooks or modify any user's dconf preferences.
+COPY start.html /opt/webtop/start.html
+COPY overrides/install.sh overrides/webtop-decoration.gschema.override /opt/webtop/overrides/
+COPY overrides/webtop-decoration.gschema.override /usr/share/glib-2.0/schemas/zz-webtop-decoration.gschema.override
+COPY licenses/upstream/ /usr/share/licenses/webtop-omarchy-upstream/
+RUN sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html && \
+    glib-compile-schemas --strict /usr/share/glib-2.0/schemas && \
+    test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.wm.preferences button-layout)" = "':close'"

@@ -17,3 +17,12 @@ experiments/standalone-desktop/*
 !experiments/standalone-desktop/apply-output-config-wake.py
 !experiments/standalone-desktop/apply-capture-trace-opt-in.py
 !experiments/standalone-desktop/standalone-start.sh
+!start.html
+!overrides/
+overrides/*
+!overrides/install.sh
+!overrides/webtop-decoration.gschema.override
+!licenses/
+licenses/*
+!licenses/upstream/
+!licenses/upstream/*

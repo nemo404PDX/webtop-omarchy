@@ -1,0 +1,12 @@
+[
+  "WEBTOP-CPU",
+  1920,
+  1080
+]
+Desktop: Omarchy 4.6.1
+		Layer aaaaf0275b10: xywh: 0 0 1920 26, a: 1, namespace: omarchy-bar, pid: 516
+Tokyo Night
+':close'
+UI assets and licenses present
+53e90ff6c0931e88338a16bb7fe7e1dbea39ed6f4662f9609444c26d2206fb74  /opt/webtop/start.html
+71637ea2ca4efd519bd502e74ee1b068d417bab057f21cd8618e83c1142232a2  /usr/share/glib-2.0/schemas/zz-webtop-decoration.gschema.override

@@ -222,3 +222,13 @@ A separate fresh daily candidate passed all four actual Chrome viewport/monitor/
 ```sh
 docker build -f experiments/standalone-desktop/Dockerfile.daily -t wo-selkies-daily:verify .
 ```
+
+### Reconcile the current UI layer before promotion
+
+The exploratory renderer images inherited the Omarchy parity base from before the later welcome-page, Chromium decoration and license-notice commits. The daily image now copies the **current** source-controlled start page (including all four external links with new-tab behavior), preserves the Omarchy shortcut rows, installs the same close-only GTK schema default used by the normal Dockerfile, and includes the upstream license notices. It does not replace user's dconf overrides or rerun installation hooks.
+
+A fresh integrated image passed the repository's full `check.sh` with standalone expectations (`WEBTOP_EXPECT_OUTPUT_PREFIX=WEBTOP-CPU WEBTOP_EXPECT_VFR=true`), including native Folio/Omaview, MIME handlers, theme assets, dock, keyboard shortcuts, titlebar plugin, native apps and shared directory. The start page, GTK default and three license files were checked independently. The running separate preview received those same UI files without a session restart; the original backend was untouched. Use the integrated daily build for any subsequent promotion, after user acceptance and preservation of the original home/rollback image.
+
+```sh
+docker build -f experiments/standalone-desktop/Dockerfile.daily -t wo-selkies-daily:integrated .
+```
