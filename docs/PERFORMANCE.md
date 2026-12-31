@@ -100,3 +100,7 @@ With an opt-in SHM headless allocator, **standalone Hyprland now starts without 
 ## Full standalone Omarchy trial
 
 The [full standalone desktop experiment](../experiments/standalone-desktop/README.md) uses the normal session services and native Omarchy shell on `WEBTOP-CPU` captured externally by Selkies. Browser viewport changes applied to the actual output. Variable frame scheduling reduced settled idle CPU to about 2% of one core with no repeated frames in one 20-second sample; browser keyboard, terminal prompt, Folio and workspace changes passed. Active scrolling is still slower than the nested baseline. The standalone path and further capture optimizations remain opt-in experiments.
+
+### Standalone partial capture experiment
+
+A separate [damage-aware capture framebuffer trial](../experiments/standalone-desktop/README.md#damage-aware-capture-framebuffer-trial) accumulates actual mirror updates and keeps full client readback. 578/578 partial frames matched the full reference byte-for-byte. Matched 850×500 scrolling at 40 lines/s and 1728×1046, 30 Hz dropped active container CPU from 260.29% to 216.31% (16.9% reduction), at a comparable ~30 decoded browser callbacks/s. Corrected nested continuous rendering measured 205.10% active CPU and 57.07% short idle CPU for comparison. The new trial is not promoted; rapid reconnect retained the prior size and installed macOS PWA flicker is not verified fixed.

@@ -1,0 +1,82 @@
+{
+  "label": "damage-verify2",
+  "layout": "floating",
+  "rate": 40,
+  "windowSize": [
+    850,
+    500
+  ],
+  "video": {
+    "width": 1728,
+    "height": 1046,
+    "ready": 4,
+    "visible": 1728
+  },
+  "monitor": "[1728,1046,30.00000]",
+  "idle": {
+    "seconds": 20.103653875,
+    "containerCPUPercent": 5.050599290622735,
+    "processCPUPercent": {
+      "selkies": 2.3,
+      "pulseaudio": 1.4,
+      "Hyprland": 0.8,
+      "s6-svscan": 0,
+      "s6-supervise": 0,
+      "s6-linux-init-s": 0,
+      "s6-ipcserverd": 0,
+      "sleep": 0
+    },
+    "frameCallbacks": 1,
+    "framesPerSecond": 0.04974220140367394,
+    "p95FrameGapMs": null,
+    "gl": {
+      "flush": {
+        "calls": 1,
+        "wall_ms_mean": 0.009,
+        "wall_ms_p95": 0.009,
+        "cpu_ms_mean": 0.008,
+        "total_cpu_core_seconds": 0
+      },
+      "readpixels_1728x1046": {
+        "calls": 2,
+        "wall_ms_mean": 14.474,
+        "wall_ms_p95": 10.468,
+        "cpu_ms_mean": 43.105,
+        "total_cpu_core_seconds": 0.086
+      }
+    }
+  },
+  "active": {
+    "seconds": 12.115683459,
+    "containerCPUPercent": 269.99624999034074,
+    "processCPUPercent": {
+      "Hyprland": 249.3,
+      "selkies": 17.1,
+      "foot": 0.7,
+      "wo-scroll-bench": 0.6,
+      "pulseaudio": 0.4,
+      "qs": 0.1,
+      "s6-svscan": 0,
+      "s6-supervise": 0
+    },
+    "frameCallbacks": 329,
+    "framesPerSecond": 27.154885740730215,
+    "p95FrameGapMs": 66.69799999999668,
+    "gl": {
+      "flush": {
+        "calls": 356,
+        "wall_ms_mean": 0.066,
+        "wall_ms_p95": 0.02,
+        "cpu_ms_mean": 0.161,
+        "total_cpu_core_seconds": 0.057
+      },
+      "readpixels_1728x1046": {
+        "calls": 1008,
+        "wall_ms_mean": 5.214,
+        "wall_ms_p95": 8.8,
+        "cpu_ms_mean": 14.231,
+        "total_cpu_core_seconds": 14.345
+      }
+    }
+  }
+}

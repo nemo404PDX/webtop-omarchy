@@ -1,0 +1,23 @@
+{
+  "counts": {
+    "WEBTOP_CAPTURE_DAMAGE eligible=1 partial=0 overlay=0 redaction=0": 64,
+    "WEBTOP_CAPTURE_DAMAGE eligible=1 partial=1 overlay=0 redaction=0": 578,
+    "WEBTOP_CAPTURE_VERIFY match=1": 578,
+    "WEBTOP_CAPTURE_DAMAGE eligible=0 partial=0 overlay=0 redaction=0": 2
+  },
+  "partial_area_fraction": {
+    "median": 0.23812938177182918,
+    "min": 0.02748565965583174,
+    "max": 0.9945161461652857
+  },
+  "geometry": [
+    "Option/Alt + Enter opened Foot",
+    "Browser typing reached the real shell",
+    "Floating window moved on decoded desktop: 1409 changed sample pixels",
+    "Fullscreen and restore reached decoded desktop: 2249 / 2249 changed sample pixels",
+    "F10 opened native Folio",
+    "Workspace shortcut forwarded",
+    "PASS: real Chrome keyboard and pointer input"
+  ],
+  "initial_geometry_fixture": "Compositor position changed but low visual contrast against other terminal windows; repeated on empty workspace."
+}

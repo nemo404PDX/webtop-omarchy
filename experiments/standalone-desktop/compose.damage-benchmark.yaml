@@ -1,0 +1,7 @@
+# Include only with a disposable wo-* project and the experimental image.
+# The full-frame reference pass is disabled for timing, never for validation.
+services:
+  desktop:
+    environment:
+      WEBTOP_CAPTURE_DAMAGE: ${WEBTOP_CAPTURE_DAMAGE:-0}
+      WEBTOP_VERIFY_CAPTURE_DAMAGE: '0'

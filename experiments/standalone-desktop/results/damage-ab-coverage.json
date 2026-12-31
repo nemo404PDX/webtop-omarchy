@@ -1,0 +1,7 @@
+{
+  "counts": {
+    "WEBTOP_CAPTURE_DAMAGE eligible=1 partial=0 overlay=0 redaction=0": 12,
+    "WEBTOP_CAPTURE_DAMAGE eligible=1 partial=1 overlay=0 redaction=0": 424
+  },
+  "median_partial_area_fraction": 0.23812938177182918
+}

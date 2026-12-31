@@ -26,6 +26,24 @@ try{
  const terminal=clients().find(x=>!before.has(x.address)&&/foot/i.test(x.class)&&x.mapped);if(!terminal)throw Error('Alt+Enter did not open a native terminal');console.log('Option/Alt + Enter opened Foot');
  for(const k of 'touch /tmp/webtopstandaloneinput'){const isLetter=/[a-z]/.test(k),code=isLetter?'Key'+k.toUpperCase():k===' '?'Space':'Slash',vk=isLetter?k.toUpperCase().charCodeAt(0):k===' '?32:191;await press(k,code,vk)}await press('Enter','Enter',13);await wait(1200);run('test -f /tmp/webtopstandaloneinput');console.log('Browser typing reached the real shell');
  const frame=await call('Page.captureScreenshot',{format:'png'});writeFileSync(join(tmpdir(),project+'-input.png'),Buffer.from(frame.data,'base64'));
+ if(process.env.WEBTOP_TEST_WINDOW_GEOMETRY==='1'){
+  const thumb=()=>evaluate(`(()=>{const v=document.querySelector('#videoStream'),c=document.createElement('canvas');c.width=64;c.height=48;const x=c.getContext('2d');x.drawImage(v,0,0,64,48);return Array.from(x.getImageData(0,0,64,48).data)})()`);
+  const change=(a,b)=>{let n=0;for(let i=0;i<a.length;i+=4)if(Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2])>45)n++;return n};
+  const target=`window="address:${terminal.address}"`;
+  const dispatch=cmd=>run(`hyprctl dispatch '${cmd}'`);
+  const state=()=>clients().find(x=>x.address===terminal.address);
+  dispatch(`hl.dsp.window.move({workspace=7,follow=true,${target}})`);await wait(700);
+  // Use an otherwise empty synthetic workspace so the terminal's position is
+  // visible against the wallpaper rather than another identical terminal.
+  dispatch(`hl.dsp.window.float({action="set",${target}})`);dispatch(`hl.dsp.window.resize({x=850,y=500,relative=false,${target}})`);
+  dispatch(`hl.dsp.window.move({x=80,y=100,relative=false,${target}})`);await wait(1100);let a=await thumb(),before=state();
+  dispatch(`hl.dsp.window.move({x=740,y=360,relative=false,${target}})`);await wait(1100);let b=await thumb(),moved=state();
+  if(JSON.stringify(before.at)===JSON.stringify(moved.at)||change(a,b)<100)throw Error('Window move did not reach browser: '+JSON.stringify({before:before.at,after:moved.at,changed:change(a,b)}));
+  console.log('Floating window moved on decoded desktop: '+change(a,b)+' changed sample pixels');
+  dispatch(`hl.dsp.window.fullscreen({mode="fullscreen",action="set",${target}})`);await wait(1100);let full=state(),c=await thumb();if(!full.fullscreen||change(b,c)<100)throw Error('Fullscreen did not reach browser');
+  dispatch(`hl.dsp.window.fullscreen({mode="fullscreen",action="unset",${target}})`);await wait(1100);let restored=state(),d=await thumb();if(restored.fullscreen||change(c,d)<100)throw Error('Fullscreen exit did not reach browser');
+  console.log('Fullscreen and restore reached decoded desktop: '+change(b,c)+' / '+change(c,d)+' changed sample pixels');
+ }
  await press('F10','F10',121);await wait(1500);const folio=clients().find(x=>/folio/i.test(x.class)&&x.mapped);if(!folio)throw Error('F10 did not open Folio');console.log('F10 opened native Folio');
  await key('rawKeyDown','Control','ControlLeft',17,2);await press('2','Digit2',50,2);await key('keyUp','Control','ControlLeft',17);await wait(700);if(JSON.parse(run('hyprctl monitors -j'))[0].activeWorkspace.id!==2)throw Error('Ctrl+2 failed');console.log('Workspace shortcut forwarded');
  run('rm -f /tmp/webtopstandaloneinput');console.log('PASS: real Chrome keyboard and pointer input');
