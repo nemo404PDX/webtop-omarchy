@@ -10,6 +10,12 @@ cat launcher-webtop.hides >> /opt/omarchy/default/omarchy/launcher.hides
 install -m644 shell.json /opt/omarchy/config/omarchy/shell.json
 install -m644 /opt/omarchy/default/fonts/omarchy/omarchy.ttf /usr/share/fonts/omarchy.ttf
 install -m644 fonts.conf /etc/fonts/conf.d/48-webtop.conf
+# Chromium draws its own GTK titlebar. Hyprland handles window placement
+# and Omarchy's dock minimize; expose only Close by default. Dconf user
+# preferences override this schema default and are never rewritten here.
+install -m644 webtop-decoration.gschema.override /usr/share/glib-2.0/schemas/zz-webtop-decoration.gschema.override
+glib-compile-schemas --strict /usr/share/glib-2.0/schemas
+test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.wm.preferences button-layout)" = "':close'"
 # Only assign defaults for the installed native applications.
 # User-level MIME settings can still override these system defaults.
 install -d /etc/xdg
