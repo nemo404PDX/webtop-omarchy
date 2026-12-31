@@ -70,3 +70,22 @@ For matched timing, add `experiments/standalone-desktop/compose.damage-benchmark
 | Corrected nested compositor (continuous) | 57.07% | 205.10% | 177.1% | 37.91 | 49.93 ms |
 
 The single matched run saved **16.9% of active container CPU** and **19.3% of Hyprland CPU** with comparable decoded callback rate/gap. These percentages are relative to the baseline, not absolute machine utilization. Both short idle measurements include startup/connection work (unlike the settled 20-second idle tests above); the absence of idle browser callbacks does not imply zero CPU. Callback counts include repeated frames. The corrected nested comparison consumed 205.10% active CPU at the same 1728×1046, 30 Hz output, and 40-line/sec workload; thus standalone partial redraw is about 5.5% higher active CPU in this specific test but has lower idle CPU. Nested continuous callbacks also include repeated frames and cannot be interpreted as 38 distinct rendered frames per second. The improvement is demonstrated for a smaller active region, not fullscreen scrolling, and remains a separate experimental image. Repeat runs and the client-readback work are still needed before promotion.
+
+## Protocol-aware partial SHM readback (proof)
+
+`Dockerfile.readback` extends the damage capture trial for `ext-image-copy-capture-v1` only. The damage event is relative to the session's last successful frame, but the attached buffer may be several frames old. The server accumulates damage for each known buffer (weak identity, bounded to 16 entries). It unions that buffer's pending damage, the client's declared invalid region, and the current frame's changed region; unknown or evicted slots and unsupported/failed/renegotiated paths fall back to full copy. The damage event is sent on successful copy before ready. The `WEBTOP_STRIDED_READBACK=1` proof path uses a single GLES3 `GL_PACK_ROW_LENGTH` rectangle read for validated packed 32-bit SHM buffers, preserving the existing buffer-size/row bounds checks and restoring the prior row length. Other formats retain their original copy path. Full-frame byte verification remains opt-in and the trial defaults to it.
+
+The independent `Dockerfile.slots` fixture painted disjoint left/right 140×90 overlay tiles, used three capture buffers with 64 bytes of padding per row, and captured fresh and two-frame-old slots. All seven captures had both expected exact colors and unchanged padding; the two warmed old slots required 27,072 pixels of a 2,073,600-pixel frame (1.31%, or 98.69% fewer pixels copied). Both partial copies matched a fresh full render byte-for-byte. The first two old-slot copies conservatively fell back to full while the history warmed. See [client fixture](results/readback-slots.txt) and [server counts](results/readback-slots-server.txt). This is not a throughput benchmark.
+
+Real Chrome streaming with Selkies 2.3.0 also proved 403 exact full-reference comparisons on reused two-frame-old buffers and zero mismatches. But **every actual Selkies buffer request declared full damage**, including known age-two slots, so no partial readbacks occurred; the full-copy benchmark with the reference oracle enabled is not a performance result. The cause is the [pinned client code](https://github.com/selkies-project/selkies/blob/17d85ae9b882af28f238d512124eae129dd1697a/crates/pixelflux/src/wayland/host.rs#L4133). An opt-in [source patch for the client](../selkies-slot-damage/README.md) addresses that side. It requires a rebuilt Selkies binary and real browser validation before any end-to-end gains can be claimed.
+
+Reproduce in a disposable project (never the running desktop):
+
+```sh
+docker build -f experiments/standalone-desktop/Dockerfile.readback -t wo-standalone-readback:verify .
+docker build -f experiments/standalone-desktop/Dockerfile.slots -t wo-readback-slots:verify .
+# Start the latter image using the isolated Compose procedure above, no browser connected.
+docker compose -p wo-TRIAL exec -T -u1000 desktop bash -lc 'source /etc/profile.d/webtop.sh; export XDG_RUNTIME_DIR=/config/.XDG; export WAYLAND_DISPLAY=$(hyprctl instances -j | jq -er ".[0].wl_socket"); webtop-readback-slots'
+```
+
+`WEBTOP_PARTIAL_READBACK=0` preserves the prior full copy/reporting path. The prototype, fixture and client patch are all opt-in; production remains unchanged.

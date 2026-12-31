@@ -1,0 +1,11 @@
+*
+!experiments/
+experiments/*
+!experiments/render-profile/
+!experiments/standalone-desktop/
+experiments/render-profile/*
+experiments/standalone-desktop/*
+!experiments/render-profile/apply-monitor.py
+!experiments/standalone-desktop/apply-capture-cache.py
+!experiments/standalone-desktop/apply-capture-damage.py
+!experiments/standalone-desktop/apply-partial-readback.py

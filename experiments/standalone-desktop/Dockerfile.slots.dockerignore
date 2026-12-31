@@ -1,0 +1,6 @@
+*
+!experiments/
+experiments/*
+!experiments/standalone-desktop/
+experiments/standalone-desktop/*
+!experiments/standalone-desktop/readback-slots.c

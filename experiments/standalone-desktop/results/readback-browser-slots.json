@@ -1,0 +1,9 @@
+{
+  "counts": {
+    "WEBTOP_READBACK known=0 age=0 partial=0": 2,
+    "WEBTOP_READBACK known=1 age=2 partial=0": 411,
+    "WEBTOP_READBACK_VERIFY age=2 partial=0 match=1": 403
+  },
+  "client_full_damage_requests": 413,
+  "capture_requests": 413
+}
