@@ -16,15 +16,15 @@ Baseline: the [Omarchy 4.6.1 release](https://github.com/omacom/omarchy/tree/v4.
 | Area | Gap |
 | --- | --- |
 | Window workflow | Remaining specialized native window rules and newer titlebar features; basic upstream titlebars, layout modes, Quake console and minimize/restore are working. |
-| Browser streaming | Resize debounce and targeted layer-layout correction verified in Chrome on the exact failing viewport sequence; check macOS fullscreen/PWA behavior on the real device and measure sustained frame pacing/CPU. |
-| Capture | QR decoding, region recording, microphone and webcam capture need end-to-end validation. Native screenshot, annotation, OCR, color picker and CPU full-screen recording (with and without desktop audio) verified. |
+| Browser streaming | Nested resize correction verified; separate standalone renderer passed real Retina Chrome app-mode geometry and wallpaper tests, then eight browser geometry targets and intentional first-picture loss recovery. Manual installed-PWA acceptance and sustained frame pacing remain open. |
+| Capture | QR decoding, region recording, microphone and webcam capture need end-to-end validation. Native screenshot, annotation, OCR, color picker and CPU full-screen recording (with and without desktop audio) verified. Standalone browser audio decoded a synthetic tone and text clipboard passed in both directions; actual host clipboard permissions and manual copy/paste remain unverified. |
 | Themes and development | Aether 5.3.0 fails when WebKit attempts to launch bubblewrap under the current Docker namespace policy; not enabled by default. Optional motion wallpapers remain separate. Native LazyVim and Lazygit verified. |
 
 Hardware controls, distro installation/upgrades, access modes and authentication are separate from desktop parity.
 
 ## Browser resize verification
 
-A macOS fullscreen transition requested 1728×1084, then 1728×1046 about 560 ms later. The encoder restarted for both, and the nested compositor could retain the old background/dock layout even with full redraw enabled. Waiting 1 second for the viewport to settle suppresses the redundant resize. A lightweight in-compositor timer repairs persistent layer geometry after a size change (height-only changes were also reproducible); it does not force full redraws continuously. The Chrome trial confirmed matching stream/output/layer dimensions for 1670×1046 → 1728×1046 → 1728×1084 → 1728×1046 and visible top bar and dock. Physical fullscreen retest remains necessary.
+A macOS fullscreen transition requested 1728×1084, then 1728×1046 about 560 ms later. The encoder restarted for both, and the nested compositor could retain the old background/dock layout even with full redraw enabled. Waiting 1 second for the viewport to settle suppresses the redundant resize. A lightweight in-compositor timer repairs persistent layer geometry after a size change (height-only changes were also reproducible); it does not force full redraws continuously. The Chrome trial confirmed matching stream/output/layer dimensions for 1670×1046 → 1728×1046 → 1728×1084 → 1728×1046 and visible top bar and dock. This describes the nested backend. The subsequent standalone preview passed five real macOS Chrome app-mode window checks (including Retina fullscreen and restore) and an actual wallpaper change in a temporary Chrome profile. The final browser recovery candidate passed the additional tests listed in the [preview guide](PREVIEW.md); the user-installed PWA and physical host clipboard still need manual acceptance.
 
 ## Fresh-profile test
 

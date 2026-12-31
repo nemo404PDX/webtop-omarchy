@@ -6,7 +6,7 @@ Run [Omarchy’s desktop shell](https://github.com/omacom/omarchy/tree/v4.6.1/sh
 
 *To get this look, choose **Last Horizon** with F4, then **Eyes Wide** with Shift + F4.*
 
-[Quick start](#quick-start) · [Host setup & GPU walkthrough](docs/HOST-SETUP.md) · [Shortcuts](#keyboard) · [Mac file sharing](#mac-file-sharing-and-clipboard) · [What stays local](#what-stays-local) · [Build details](#upstream-and-overrides) · [Desktop parity](docs/PARITY.md)
+[Quick start](#quick-start) · [Host setup & GPU walkthrough](docs/HOST-SETUP.md) · [Shortcuts](#keyboard) · [Mac file sharing](#mac-file-sharing-and-clipboard) · [What stays local](#what-stays-local) · [Build details](#upstream-and-overrides) · [Desktop parity](docs/PARITY.md) · [Performance](docs/PERFORMANCE.md) · [Standalone renderer preview](docs/PREVIEW.md)
 
 ## Quick start
 
@@ -29,6 +29,25 @@ If a browser remembers an earlier certificate warning, restart it. In Firefox, c
 
 > [!WARNING]
 > Keep the service on loopback. Anyone who can reach it can control the desktop without a password. The bundled Wayland Chromium launcher disables the browser sandbox and uses basic password storage. Avoid sensitive logins and untrusted sites.
+
+## Standalone CPU renderer preview
+
+The supported setup above still uses the nested Hyprland/Selkies path. A separate
+standalone CPU renderer candidate now runs Hyprland directly on an SHM-backed
+virtual display and streams its external Wayland socket using Selkies. It
+preserves Omarchy's desktop, themes, native apps, file sharing and local HTTPS,
+without requiring GPU passthrough or a modified host kernel. Damage-driven
+scheduling avoids repeated rendering on an idle desktop. The candidate also
+includes targeted resize and first-picture recovery fixes.
+
+The Dec. 30 candidate passed browser geometry, audio, two-way text clipboard
+and intentional startup-picture-loss tests. The preceding renderer passed real
+Retina Chrome app-mode window tests. Manual acceptance of the installed Chrome
+app and physical host clipboard is still pending. Neither the normal source
+setup nor the pending Docker Hub release has switched to this backend.
+
+See the [preview and acceptance guide](docs/PREVIEW.md) for the isolated launch,
+test results, remaining checks and return to the existing desktop.
 
 ## First launch
 
@@ -188,7 +207,7 @@ To change versions, review the pinned source, menu format and IPC methods togeth
 
 ## Performance
 
-Browser fullscreen and window resizing use a one-second settling interval before changing the remote resolution. A nested Hyprland layer-layout mismatch is repaired after the size settles, without restarting the desktop or changing workspaces. Omarchy redraws changed areas by default. If you see flicker or stale pixels, choose **Ctrl + Space → Desktop → Full redraws**. To switch back, choose **Partial redraws** in the same menu. Both changes apply immediately and persist in the home volume across restarts and theme switches. In Foot you can also run `webtop-render status`, `webtop-render full` or `webtop-render partial`.
+The current nested backend uses a one-second settling interval before changing the remote resolution. A nested Hyprland layer-layout mismatch is repaired after the size settles, without restarting the desktop or changing workspaces. Omarchy redraws changed areas by default. If you see flicker or stale pixels, choose **Ctrl + Space → Desktop → Full redraws**. To switch back, choose **Partial redraws** in the same menu. Both changes apply immediately and persist in the home volume across restarts and theme switches. In Foot you can also run `webtop-render status`, `webtop-render full` or `webtop-render partial`.
 
 From the Mac repo directory, run `sh performance.sh` for a ten-second sample or `sh performance.sh 30` for a longer one. It reports compositor resolution, configured refresh rate, average container CPU (100% is one logical core) and container memory including cache. It does not measure browser latency or total Mac memory. Compare modes with the same window size and workload, after the notification fades. Partial redraws can reduce work for small updates, but measured idle CPU varies with the session and display size.
 
@@ -196,9 +215,9 @@ On Retina displays, keep CSS scaling enabled. The Apple Silicon Docker VM tested
 
 ## Graphics and rebuilds
 
-The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailable on this Docker Desktop VM. The build uses Hyprland 0.56.1 and Aquamarine 0.14.0 with [third-party shared-memory and surfaceless EGL patches](https://github.com/BlackFireAlex/omarchy-android/tree/0f4cee8336559f2bd54d805ccd44b68ff4d8658e/patches). Only those two patches are applied. Source revisions and patch hashes live in `wayland/compile.sh`. The Dockerfile pins the base image by digest. Arch packages roll forward, so builds at different times can install different versions. Review the digest and rebuild periodically for browser and system updates.
+The stock Arch ARM Hyprland package needs a graphics buffer allocator unavailable on this Docker Desktop VM. The build uses Hyprland 0.56.1 and Aquamarine 0.14.0 with [third-party shared-memory and surfaceless EGL patches](https://github.com/BlackFireAlex/omarchy-android/tree/0f4cee8336559f2bd54d805ccd44b68ff4d8658e/patches). Only those two patches are applied by the normal source build; the [standalone renderer preview](docs/PREVIEW.md) carries separate experimental allocator and capture changes. Source revisions and patch hashes live in `wayland/compile.sh`. The Dockerfile pins the base image by digest. Arch packages roll forward, so builds at different times can install different versions. Review the digest and rebuild periodically for browser and system updates.
 
-Floating workspace titlebars are the genuine upstream Omarchy v0.2.2 plugin, compiled against the exact patched Hyprland 0.56 headers. Newer titlebar versions use an incompatible Hyprland API. The runtime uses `/opt/sw` for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use `WEBTOP_SCALE=1` unless you need larger Hyprland controls.
+Floating workspace titlebars are the genuine upstream Omarchy v0.2.2 plugin, compiled against the exact patched Hyprland 0.56 headers. Newer titlebar versions use an incompatible Hyprland API. The runtime uses `/opt/sw` for the custom binaries, Mesa llvmpipe for CPU rendering and Selkies CSS scaling to avoid double scaling on Retina. In the nested default, Hyprland composites the cursor into the stream and keeps variable frame scheduling off so the last keystroke is displayed. The standalone preview instead uses damage-driven variable frame scheduling, with explicit wake and first-picture recovery when required. Blur, shadows and animations are disabled. On slower hosts, reduce the browser window size. Use `WEBTOP_SCALE=1` unless you need larger Hyprland controls.
 
 The renderer is compiled with `-O2` by default with two concurrent compiler jobs. Docker copies the compiled binaries directly from the compiler stage into the runtime, so stale host-side binaries cannot be mixed with new runtime libraries. The compiler and runtime share one Arch ARM package database. To refresh package metadata and rebuild explicitly, run the following from the repository root.
 

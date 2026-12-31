@@ -84,5 +84,7 @@ The daily Dockerfile includes the patch, and `Dockerfile.first-frame` can layer
 it onto the exact pre-patch integrated image for a fast isolated rebuild.
 The test can deliberately discard decoder input for the first 500 ms with
 `WEBTOP_DROP_FIRST_VIDEO=1`. Four fresh-profile audio/clipboard/video runs
-passed with the final patch, and a fault-injected run dropped three chunks
-and recovered the visible picture via the bounded keyframe request.
+passed with the final patch. Two fault-injected runs dropped three and four
+chunks respectively and both recovered the visible picture after two bounded
+keyframe requests. See [recorded results](../render-profile/results/first-picture-recovery.json)
+and the [preview guide](../../docs/PREVIEW.md).

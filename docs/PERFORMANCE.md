@@ -20,7 +20,7 @@ Measured on Apple Silicon Docker Desktop, with four vCPUs and 4.8 GiB of VM RAM.
 
 The optimizing compiler solved the rolling-package ABI problem but did not materially reduce the measured scrolling CPU cost. Three workers get near the configured 30 Hz nested display target, increasing measured heavy-motion callback rate by about 40–45% versus two workers, at higher active CPU use. Four gave only a small additional gain. Raising the nested output target to 60 Hz did not materially improve the measured throughput; keep the existing 30 Hz target. One worker dropped responsiveness substantially. These are observational measurements, with the final auto setting repeated; the one-worker output reported 60 Hz while the other table runs except the explicit 60 Hz trial reported 30 Hz, and video callbacks can include duplicate frames. These numbers are not input latency measurements, absolute guarantees, or independent measurements of compiler optimization alone.
 
-The readback experiment did not improve this representative workload, so full-frame shared-memory readback remains the default. Partial compositor redraws remain the default; the existing Full redraws menu is a fallback for stale pixels. The optimized image also passed actual browser resize and streamed screenshot checks.
+The early readback experiment did not improve this representative workload, so full-frame shared-memory readback remains the nested default. The separate standalone preview described below uses independently verified partial capture copies and other rendering optimizations. Partial compositor redraws remain the default; the existing Full redraws menu is a fallback for stale pixels. The optimized image also passed actual browser resize and streamed screenshot checks.
 
 ## Choose CPU worker count
 
@@ -45,7 +45,7 @@ The Node benchmark needs an already-running isolated trial, Chrome, Node.js 22+,
 
 ## Direct compositor experiment
 
-Selkies exposes an external Wayland capture mode. On the tested Mac Docker VM, the patched Hyprland failed standalone startup with `CBackend::create() failed!` (no GPU/DRM device and no parent Wayland socket). An isolated Selkies process accepted the already-nested Hyprland socket and started its server with software Pixman, but that is **not** a replacement for a standalone compositor, and startup alone is not a frame throughput result. The current nested path is retained. A headless allocator/backend or suitable graphics device is needed before testing a truly single-compositor pipeline.
+Selkies exposes an external Wayland capture mode. On the tested Mac Docker VM, the patched Hyprland failed standalone startup with `CBackend::create() failed!` (no GPU/DRM device and no parent Wayland socket). An isolated Selkies process accepted the already-nested Hyprland socket and started its server with software Pixman, but that is **not** a replacement for a standalone compositor, and startup alone is not a frame throughput result. The nested path was retained at this stage. Subsequent experiments below implemented a working software headless allocator and standalone external-capture path; the normal source build remains nested.
 
 With native capture, titlebars and LazyVim added, a repeat of the tiled 40-lines/s workload yielded 28.0 presented callbacks/s and 274.6% container CPU (254.4% Hyprland), at 1728×1046. The monitor reported 60 Hz; the build was finishing in the background, so treat it as a parity smoke measurement rather than a controlled comparison. It is consistent with the previous 28.3 callbacks/s automated three-worker repeat.
 
@@ -135,6 +135,13 @@ the picture is missing. There is no recurring steady-state timer.
 
 The candidate passed eight browser resize/reconnect targets (all exact
 dimensions, 590–1619 ms), four fresh-profile audio/clipboard/video passes,
-a deliberately dropped first-picture test, and the full desktop parity
-checker. The actual Mac clipboard API permissions/manual copy still need a
+two deliberate first-picture-loss tests (three and four dropped decoder
+chunks respectively, each recovered after two keyframe requests), and the
+full desktop parity checker. The actual Mac clipboard API permissions/manual copy still need a
 human test. [Recorded test results](../experiments/render-profile/results/first-picture-recovery.json).
+
+For the current integration status, exact local candidate, isolated verification
+commands and remaining acceptance gates, see [Standalone renderer preview](PREVIEW.md).
+The standard source build and older unpublished release candidate remain nested.
+The performance results above are per-stage matched trials, not a claim that the
+final image has been comprehensively benchmarked against the production image.

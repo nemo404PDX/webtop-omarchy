@@ -106,4 +106,6 @@ A tagged ARM64 image can package the tested Arch user space, patched compositor,
 
 For the future accelerated path, record host/VM/driver versions, the actual GPU node, API/rendering proof, buffer exchange capability and browser performance. Only after that works is a Steam Frame/FEX/Proton experiment useful; no recovery image is needed for the CPU desktop or the graphics proof.
 
+The [standalone CPU renderer preview](PREVIEW.md) is a later user-space experiment using SHM and external Wayland capture; it does not change the LinuxKit kernel or require GPU passthrough. It is not yet the default source setup.
+
 See [CPU measurements](PERFORMANCE.md), [shared-memory buffer experiment](../experiments/cpu-buffer/README.md), and the [main README](../README.md) for the implementation and run instructions.
