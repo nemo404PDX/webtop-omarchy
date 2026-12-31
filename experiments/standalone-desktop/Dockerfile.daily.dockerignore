@@ -26,3 +26,6 @@ overrides/*
 licenses/*
 !licenses/upstream/
 !licenses/upstream/*
+!experiments/selkies-slot-damage/
+experiments/selkies-slot-damage/*
+!experiments/selkies-slot-damage/apply-first-frame.py

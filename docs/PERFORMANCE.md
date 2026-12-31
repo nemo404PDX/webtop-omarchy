@@ -122,3 +122,19 @@ The [one-shot headless output wake](../experiments/standalone-desktop/README.md#
 The [native macOS Chrome app-mode acceptance trial](../experiments/standalone-desktop/README.md#native-macos-chrome-app-mode-acceptance-trial) passed actual Retina/DPR-2 window resize, fullscreen, restore, same-profile reopen and wallpaper change with exact decoded/output geometry. A separate loopback preview is available for manual installed-PWA acceptance; production is unchanged.
 
 A [daily-use candidate](../experiments/standalone-desktop/README.md#daily-use-candidate-without-per-frame-diagnostics) disables all five per-frame diagnostic files by default, not the rendering optimizations. Fresh resize checks and opt-in rotating-slot reference verification passed. Existing preview and live sessions remain unchanged.
+
+### First picture after reopening (Dec. 30)
+
+Repeated fresh Chrome profiles exposed a first-picture loss even after the
+host's output geometry was correct. Audio and clipboard remained active; the
+page had received encoded chunks, and a single keyframe request restored the
+picture. Retain the measured native renderer rather than restart its capture
+session. The browser makes at most three rate-limited keyframe requests
+following initial settings, a decoder clear or video startup, only while
+the picture is missing. There is no recurring steady-state timer.
+
+The candidate passed eight browser resize/reconnect targets (all exact
+dimensions, 590–1619 ms), four fresh-profile audio/clipboard/video passes,
+a deliberately dropped first-picture test, and the full desktop parity
+checker. The actual Mac clipboard API permissions/manual copy still need a
+human test. [Recorded test results](../experiments/render-profile/results/first-picture-recovery.json).

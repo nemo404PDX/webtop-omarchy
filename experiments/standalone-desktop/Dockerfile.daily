@@ -30,3 +30,7 @@ COPY licenses/upstream/ /usr/share/licenses/webtop-omarchy-upstream/
 RUN sed -i '/<dl>/a <div><dt>Omarchy menu</dt><dd>Ctrl + Space</dd></div><div><dt>Apps / Themes</dt><dd>F3 / F4</dd></div>' /opt/webtop/start.html && \
     glib-compile-schemas --strict /usr/share/glib-2.0/schemas && \
     test "$(GSETTINGS_BACKEND=memory gsettings get org.gnome.desktop.wm.preferences button-layout)" = "':close'"
+
+# A stream startup can be acknowledged before a decoder presents a picture.
+COPY experiments/selkies-slot-damage/apply-first-frame.py /tmp/apply-first-frame.py
+RUN python3 /tmp/apply-first-frame.py --web /usr/share/selkies/web/selkies-core.js && rm /tmp/apply-first-frame.py

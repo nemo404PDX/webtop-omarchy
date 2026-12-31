@@ -1,0 +1,5 @@
+# No native capture change: the bounded recovery is in the exact client asset.
+ARG TRIAL_BASE=wo-selkies-daily:integrated
+FROM ${TRIAL_BASE}
+COPY experiments/selkies-slot-damage/apply-first-frame.py /tmp/apply-first-frame.py
+RUN python3 /tmp/apply-first-frame.py --web /usr/share/selkies/web/selkies-core.js && rm /tmp/apply-first-frame.py

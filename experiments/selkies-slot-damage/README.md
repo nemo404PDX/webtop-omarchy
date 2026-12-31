@@ -53,3 +53,36 @@ Two matched A/B pairs (second in reverse order) use the same rebuilt iterate-pro
 | Reverse 0 | Off | 201.55% | 4.96% | 30.76 | 110.29 million |
 
 The readback optimization is **working**, cutting aggregate GL pixel transfers by approximately **38%** in both pairs; a typical capture rectangle alone is 23.81% of a full frame. Active CPU only improved 1.64% in the first pair and 0.07% in the reverse pair; video rate and p95 gap (50 ms) were essentially unchanged. Thus no material end-to-end CPU speedup is established. GL readback still has to wait for software rasterization, and there is still a full output-slot readback on each active frame. The next targeted experiment is to combine the dedicated headless output's independently tested unused-output-readback skip with partial capture and profile the resulting rendering pipeline, without skipping physical or nested scanout. Keep this as an experiment until repeated correctness and performance tests support promotion. The production desktop was not restarted or changed; installed Chrome app flicker is not verified fixed. Raw [A/B off](results/ab-0.json), [A/B on](results/ab-1.json), [reverse off](results/repeat-0.json), [reverse on](results/repeat-1.json).
+
+### Same-size reconnect and audio/clipboard
+The integrated daily image decoded a 997 Hz synthetic Linux PulseAudio tone in
+Chrome's playback worklet (measured peak 996 Hz at 48 kHz). Text round-tripped
+through the browser's clipboard UI/message path and real Linux Wayland
+clipboard. The proof uses a temporary Chrome profile and an in-memory browser
+clipboard, not the physical host clipboard; browser permission prompts and
+manual host copy/paste still need a user check.
+
+`experiments/render-profile/audio-clipboard.mjs` runs this check against an
+explicit throwaway `wo-audio-clip` stack on a dedicated port >=3544, with a
+test TLS SPKI hash. It mutes Chrome output while measuring decoded audio.
+
+An unchanged-size reopen occasionally returned a 1280×800 monitor with
+no decoded video frame even while audio and clipboard worked. Reopening the
+native ext capture session did not eliminate it; a stalled page had already
+received three video chunks and one explicit keyframe request restored the
+picture without input or workspace switching. The startup settings can clear
+the decoder after those initial chunks on a static desktop. The retained fix
+is **browser-only**: after initial settings, decoder reset or startup
+acknowledgement, ask for a keyframe if no picture has appeared, at most three
+times (750/1750/3250 ms), and cancel by generation, socket, output, hidden or
+stopped state. There is no continuous polling. The original validated native
+renderer is retained unchanged.
+
+`apply-first-frame.py --web` checks the pinned shipped JS hash before patching;
+`--source` applies equivalent TypeScript changes before an upstream web build.
+The daily Dockerfile includes the patch, and `Dockerfile.first-frame` can layer
+it onto the exact pre-patch integrated image for a fast isolated rebuild.
+The test can deliberately discard decoder input for the first 500 ms with
+`WEBTOP_DROP_FIRST_VIDEO=1`. Four fresh-profile audio/clipboard/video runs
+passed with the final patch, and a fault-injected run dropped three chunks
+and recovered the visible picture via the bounded keyframe request.

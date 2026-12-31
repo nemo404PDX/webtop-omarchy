@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-30",
+  "trial_image_manifest": "sha256:1643f11c17bdd366caf18a598a96e82d4ebbf795133cf41e05484d7958973935",
+  "served_js_sha256": "71e20881415c290f8ab82eb06e6872c83845dc8082529156f00a101f9f8817d6",
+  "baseline": [
+    {
+      "phase": "first-open",
+      "width": 1280,
+      "height": 800,
+      "match": false,
+      "elapsed": 12128
+    },
+    {
+      "phase": "same-size-reopen-1",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 626
+    },
+    {
+      "phase": "same-size-reopen-2",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 661
+    },
+    {
+      "phase": "same-size-reopen-3",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 629
+    },
+    {
+      "phase": "same-size-reopen-4",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 637
+    },
+    {
+      "phase": "reopen",
+      "width": 1728,
+      "height": 1084,
+      "match": true,
+      "elapsed": 773
+    },
+    {
+      "phase": "live-resize",
+      "width": 1728,
+      "height": 1046,
+      "match": true,
+      "elapsed": 1724
+    },
+    {
+      "phase": "rapid-resize",
+      "width": 1670,
+      "height": 1046,
+      "match": true,
+      "elapsed": 1638
+    }
+  ],
+  "candidate": [
+    {
+      "phase": "first-open",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 619
+    },
+    {
+      "phase": "same-size-reopen-1",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 590
+    },
+    {
+      "phase": "same-size-reopen-2",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 631
+    },
+    {
+      "phase": "same-size-reopen-3",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 594
+    },
+    {
+      "phase": "same-size-reopen-4",
+      "width": 1280,
+      "height": 800,
+      "match": true,
+      "elapsed": 595
+    },
+    {
+      "phase": "reopen",
+      "width": 1728,
+      "height": 1084,
+      "match": true,
+      "elapsed": 615
+    },
+    {
+      "phase": "live-resize",
+      "width": 1728,
+      "height": 1046,
+      "match": true,
+      "elapsed": 1619
+    },
+    {
+      "phase": "rapid-resize",
+      "width": 1670,
+      "height": 1046,
+      "match": true,
+      "elapsed": 1590
+    }
+  ],
+  "fresh_profiles": [
+    {
+      "videoReady": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    },
+    {
+      "videoReady": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    },
+    {
+      "videoReady": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    },
+    {
+      "videoReady": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    }
+  ],
+  "fault_injection": {
+    "dropped_chunks": 3,
+    "bounded_keyframe_requests": 2,
+    "result": {
+      "videoReady": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    }
+  },
+  "audio": {
+    "generated_hz": 997,
+    "decoded_peak_hz": 996,
+    "browser_system_sound_muted": true
+  },
+  "clipboard": "Browser API shim and real Linux Wayland clipboard; host clipboard untouched.",
+  "full_desktop_parity_checker": "passed; WEBTOP-CPU VFR, Omarchy 4.6.1",
+  "native_capture_restart_candidate": "rejected; not included in runtime",
+  "fault_injection_repeat": {
+    "dropped_chunks": 4,
+    "bounded_keyframe_requests": 2,
+    "result": {
+      "videoReady": true,
+      "firstFrameLossExercised": true,
+      "browserToLinux": true,
+      "linuxToBrowser": true,
+      "audio997": true
+    }
+  }
+}
