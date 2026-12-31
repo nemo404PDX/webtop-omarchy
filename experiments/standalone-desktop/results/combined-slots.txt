@@ -1,0 +1,9 @@
+surface=1920x1080 stride=7744
+initial-full slot=0 reused=0 client_rects=0 output_rects=1 colors=12600,12600 padding=unchanged
+paint-A-fresh-slot slot=1 reused=0 client_rects=0 output_rects=1 colors=12600,12600 padding=unchanged
+paint-B-older-slot slot=0 reused=1 client_rects=1 output_rects=1 colors=12600,12600 padding=unchanged
+paint-C-older-slot slot=1 reused=1 client_rects=1 output_rects=2 colors=12600,12600 padding=unchanged
+paint-D-new-slot slot=2 reused=0 client_rects=0 output_rects=2 colors=12600,12600 padding=unchanged
+paint-E-warm-older-slot slot=1 reused=1 client_rects=2 output_rects=2 colors=12600,12600 padding=unchanged
+paint-F-warm-older-slot slot=2 reused=1 client_rects=2 output_rects=2 colors=12600,12600 padding=unchanged
+PASS: disjoint changes, rotating reused slots, new slots and padded stride

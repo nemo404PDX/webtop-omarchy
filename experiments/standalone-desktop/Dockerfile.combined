@@ -1,0 +1,10 @@
+# Combine the already verified partial-copy stack with the dedicated-headless
+# backing-slot readback skip. The runtime keeps the exact same Selkies binary.
+ARG COMPILER_IMAGE=wo-allocator-compiler:baseline
+ARG TRIAL_IMAGE=wo-selkies-damage:verify
+FROM ${COMPILER_IMAGE} AS build
+COPY experiments/render-profile/apply-monitor.py experiments/standalone-desktop/apply-capture-cache.py experiments/standalone-desktop/apply-capture-damage.py experiments/standalone-desktop/apply-partial-readback.py experiments/standalone-desktop/apply-skip-headless-readback.py /tmp/
+RUN python /tmp/apply-monitor.py && python /tmp/apply-capture-cache.py && python /tmp/apply-capture-damage.py && python /tmp/apply-partial-readback.py && python /tmp/apply-skip-headless-readback.py && ninja -C /tmp/hy -j2 Hyprland && install -s /tmp/hy/Hyprland /tmp/Hyprland-combined
+FROM ${TRIAL_IMAGE}
+COPY --from=build /tmp/Hyprland-combined /opt/sw/bin/Hyprland
+ENV WEBTOP_SKIP_UNUSED_HEADLESS_READBACK=1 WEBTOP_VERIFY_CAPTURE_DAMAGE=1 PIXELFLUX_HOST_SHM_DAMAGE=1

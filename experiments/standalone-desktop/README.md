@@ -89,3 +89,26 @@ docker compose -p wo-TRIAL exec -T -u1000 desktop bash -lc 'source /etc/profile.
 ```
 
 `WEBTOP_PARTIAL_READBACK=0` preserves the prior full copy/reporting path. The prototype, fixture and client patch are all opt-in; production remains unchanged.
+
+## Combined client partial copy and dedicated-headless backing-slot skip
+
+`Dockerfile.combined` uses the exact native Selkies 2.3.0 test binary from the [previous matched client experiment](../selkies-slot-damage/README.md), combines the verified capture damage and per-slot readback path with the prior dedicated-headless skip patch, and enables the full-frame comparison oracle by default. The skip is limited to a normal render of a real Aquamarine headless SHM output with a pending output capture; physical or nested output buffers still use their normal readback. It does not skip mirror rendering or the actual client capture copy. Only the compositor binary changes from the previous client trial.
+
+Actual Chrome under the combined image passed **458/458** partial-frame comparisons, keyboard/terminal/Folio/workspace input and floating movement (1,393 sampled pixels changed), fullscreen/restore (1,987/1,980), wallpaper selection (2,231 of 2,560 sampled pixels changed) and a stable settled wallpaper sample. The independent seven-frame Wayland fixture also passed both expected exact colors, fresh and age-two older slots and unchanged row padding; two warmed partial copies of 27,072 pixels matched full references. Those tile colors independently test the captured content, not just equality with the same mirror. Headless same-geometry reopen/wallpaper passed, not the installed macOS PWA or difficult rapid-resize case. [Proof counts](results/combined-proof-counts.json), [synthetic actual color fixture](results/combined-slots.txt), [browser input](results/combined-input.txt), [wallpaper samples](results/combined-wallpaper.jsonl).
+
+```sh
+# After building the patched native Selkies trial image:
+docker build -f experiments/standalone-desktop/Dockerfile.combined -t wo-selkies-combined:verify .
+docker build -f experiments/standalone-desktop/Dockerfile.slots --build-arg TRIAL_IMAGE=wo-selkies-combined:verify -t wo-combined-slots:verify .
+```
+
+For matched timing in a disposable `wo-*` project, include `compose.combined-benchmark.yaml` and toggle `WEBTOP_SKIP_UNUSED_HEADLESS_READBACK=0`/`1`. Both runs retain the partial-copy client and strided readback, and turn off the extra full-frame oracle for timing only. The same compositor and server executable, viewport, workload and stream quality must be used.
+
+| Workload | Headless output skip | Active CPU | Idle CPU | Browser callbacks/s | Total GL pixels read/s |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Floating 850×500 | Off | 203.49% | 4.84% | 30.77 | 68.35 million |
+| Floating 850×500 | On | 204.42% | 4.81% | 30.61 | 13.27 million |
+| Tiled 1708×1000 | Off | 293.09% | 4.64% | 19.00 | 68.66 million |
+| Tiled 1708×1000 | On | 293.88% | 5.47% | 19.38 | 34.67 million |
+
+Both use the actual 1728×1046, 30 Hz output, 40 lines/s scroll, three renderer workers, H.264 x264 CRF 25 (Peak 4000), PaintOver CRF 18, and no reference-oracle overhead. The floating pair ran off then on; the tiled pair ran on then off. The GL trace confirms the full unused output-slot copy was eliminated: floating 370 full-size calls → 1 (the actual capture fallback), total readback rate fell about **80.6%**; tiled rate fell **49.5%**. The CPU difference is negligible in both pairs (+0.46%/+0.27% relative to baseline), and callback rates are comparable. Tiled p95 callback gap was 83.24→66.70 ms in the single pair, not a confirmed smoothness win. Bulk memory transfer is no longer this workload's limiting factor. `OpenGL::end()` still composites the final framebuffer into an unused headless output slot *before* the skip, in addition to maintaining the screenshare mirror. The next targeted experiment is to omit that redundant final **software draw** only after a successful mirror update and only on a dedicated headless output, retaining the full fallback, synchronization, and all capture transforms/redaction. Do not skip actual rasterization, capture, physical, or nested output work. Production remains unchanged. Raw [floating off](results/combined-ab-0.json), [floating on](results/combined-ab-1.json), [tiled off](results/combined-tiled-0.json), [tiled on](results/combined-tiled-1.json).
